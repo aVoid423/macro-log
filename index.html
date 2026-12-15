@@ -762,11 +762,13 @@ function init() {
   renderMain();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
+  dailyBackups();
   /* the app can sit open overnight: move to the new day when it comes back */
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     var tk = todayKey();
     if (tk !== lastToday) { if (S.date === lastToday) S.date = tk; lastToday = tk; if (!A) renderMain(); }
+    dailyBackups();
   });
 }
 function writable() {
@@ -1591,6 +1593,36 @@ function viewSettings() {
         h('textarea', { class: 'backup', id: 'import-text', placeholder: 'Or paste backup text here', 'aria-label': 'Paste backup text' }),
         h('button', { class: 'btn', type: 'button', style: 'align-self:flex-start', onclick: function () { stageImport($('#import-text').value); } }, 'Import Pasted Text'))),
     h('p', { class: 'hint' }, 'Moving from the Claude version? Open it, go to Settings, tap Copy My Data under Sync and Offline, then paste it here.'),
+    (function () {
+      var snaps = readLS(SNAP_KEY, []).slice().reverse();
+      return h('div', { class: 'fld' }, h('span', null, 'Daily Snapshots'),
+        h('p', { class: 'hint' }, 'The app saves a copy the first time you open it each day and keeps the last 7. They live on this phone, so they help after a mistake, not if the app is deleted.'),
+        snaps.length ? h('ul', { class: 'list' }, snaps.map(function (sn) {
+          return h('li', { class: 'food' },
+            h('span', { class: 't' }, fullDate(sn.date)),
+            h('span', { class: 'acts' }, h('button', { class: 'btn small', type: 'button', onclick: function () { stageImport(sn.data); } }, 'Restore')),
+            h('span', { class: 'm' }, 'Saved ' + whenText(sn.at)));
+        })) : h('p', { class: 'hint' }, 'The first snapshot is saved the next time you open the app.'));
+    })(),
+    (function () {
+      var cfg = gistCfg();
+      if (!cfg.token) {
+        var tokIn = h('input', { type: 'text', class: 'tin', id: 'gist-token', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Paste token (starts with ghp_)', 'aria-label': 'GitHub token' });
+        return h('div', { class: 'fld' }, h('span', null, 'Automatic GitHub Backup'),
+          h('p', { class: 'hint' }, 'Once a day, the first time you open the app, it saves your backup to a secret file in your GitHub account and replaces the one from before. It works on a new phone too: connect with the same token and restore.'),
+          h('p', { class: 'hint' }, '1. Tap Make a GitHub Token. 2. Set Expiration to No expiration, keep only gist ticked, and tap Generate token at the bottom. 3. Copy the token and paste it here.'),
+          h('a', { class: 'btn', href: 'https://github.com/settings/tokens/new?scopes=gist&description=Macro%20Log%20backup', target: '_blank', rel: 'noopener' }, 'Make a GitHub Token'),
+          h('div', { class: 'addrow' }, tokIn, h('button', { class: 'btn primary', type: 'button', disabled: S.gistBusy, onclick: function () { connectGist(tokIn.value); } }, S.gistBusy ? 'Connecting…' : 'Connect')),
+          h('p', { class: 'hint' }, 'The token stays on this phone and can only edit your Gists. Secret Gists are hidden from search but not locked, so anyone with the exact link could open it.'));
+      }
+      return h('div', { class: 'fld' }, h('span', null, 'Automatic GitHub Backup'),
+        h('p', { class: 'note' }, cfg.last ? 'On. Last backup ' + whenText(cfg.last) + '.' : 'On. The first backup runs next time you open the app online.'),
+        cfg.err ? h('p', { class: 'err' }, cfg.err) : null,
+        h('div', { class: 'btnrow' },
+          h('button', { class: 'btn primary', type: 'button', disabled: S.gistBusy, onclick: function () { uploadGist(false); } }, 'Back Up Now'),
+          h('button', { class: 'btn', type: 'button', disabled: S.gistBusy, onclick: restoreGist }, 'Restore From GitHub'),
+          h('button', { class: 'btn danger', type: 'button', onclick: function () { writeLS(GIST_KEY, {}); renderMain(); toast('GitHub backup turned off'); } }, 'Disconnect')));
+    })(),
     h('p', { class: 'hint' }, 'To install on an iPhone: open this page in Safari, tap Share, then Add to Home Screen.'));
 
   return h('div', { class: 'stack' }, h('div', { class: 'pagehead' }, h('h2', null, 'Settings')), goalsSec, bankSec, journeySec, mealsSec, gymSec, calSec, nutSec, foodSec, lookSec, backupSec);
@@ -1633,6 +1665,95 @@ function stageImport(text) {
   if (!o || typeof o !== 'object' || !o.days || typeof o.days !== 'object') { toast('That isn’t a Macro Log backup.'); return; }
   S.importData = o; renderMain();
 }
+/* ---------- automatic backups ---------- */
+var SNAP_KEY = 'macro-log-snaps', GIST_KEY = 'macro-log-gist', GIST_FILE = 'macro-log-backup.json', GIST_DESC = 'Macro Log backup';
+function readLS(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }
+function writeLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function hasAnyData() { return Object.keys(S.days).length || Object.keys(S.foods).length || Object.keys(S.meals).length; }
+/* one snapshot per day, taken the first time the app opens that day; the oldest drops off after 7 */
+function takeSnapshot() {
+  if (!hasAnyData()) return;
+  var snaps = readLS(SNAP_KEY, []), tk = todayKey();
+  if (snaps.some(function (s) { return s.date === tk; })) return;
+  snaps.push({ date: tk, at: Date.now(), data: backupJSON() });
+  snaps.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  while (snaps.length > 7) snaps.shift();
+  while (snaps.length && !writeLS(SNAP_KEY, snaps)) snaps.shift();
+}
+function gistCfg() { return readLS(GIST_KEY, {}); }
+function ghFetch(token, path, opts) {
+  opts = opts || {};
+  var headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  return fetch('https://api.github.com' + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) {
+    if (!r.ok) { var e = new Error('github ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  });
+}
+function ghErr(e) {
+  if (e && e.status === 401) return 'GitHub didn’t accept the token. Make a new one and connect again.';
+  if (e && (e.status === 403 || e.status === 404)) return 'The token needs the gist permission. Make a new one with gist ticked.';
+  return navigator.onLine === false ? 'You are offline. The backup will run next time you open the app online.' : 'Couldn’t reach GitHub. Try again in a minute.';
+}
+function findGist(token) {
+  return ghFetch(token, '/gists?per_page=100').then(function (list) {
+    var g = (list || []).filter(function (x) { return x.files && x.files[GIST_FILE]; })[0];
+    return g ? g.id : null;
+  });
+}
+function uploadGist(quiet) {
+  var cfg = gistCfg();
+  if (!cfg.token) return Promise.resolve(false);
+  if (navigator.onLine === false) return Promise.resolve(false);
+  var files = {}; files[GIST_FILE] = { content: backupJSON() };
+  var req = cfg.id ? ghFetch(cfg.token, '/gists/' + cfg.id, { method: 'PATCH', body: { files: files } })
+    : ghFetch(cfg.token, '/gists', { method: 'POST', body: { description: GIST_DESC, public: false, files: files } });
+  return req.then(function (g) {
+    cfg = gistCfg(); cfg.id = g.id; cfg.last = Date.now(); cfg.lastDay = todayKey(); cfg.err = ''; writeLS(GIST_KEY, cfg);
+    if (!quiet) toast('Backed up to GitHub');
+    if (S.tab === 'settings') softRender();
+    return true;
+  }, function (e) {
+    if (e && e.status === 404 && cfg.id) { cfg.id = ''; writeLS(GIST_KEY, cfg); return uploadGist(quiet); }
+    cfg = gistCfg(); cfg.err = ghErr(e); writeLS(GIST_KEY, cfg);
+    if (!quiet) toast(cfg.err);
+    if (S.tab === 'settings') softRender();
+    return false;
+  });
+}
+function dailyBackups() {
+  takeSnapshot();
+  var cfg = gistCfg();
+  if (cfg.token && cfg.lastDay !== todayKey() && hasAnyData()) uploadGist(true);
+}
+function connectGist(token) {
+  token = String(token || '').trim();
+  if (!token) { toast('Paste your GitHub token first.'); return; }
+  if (navigator.onLine === false) { toast('Connect while you have a connection.'); return; }
+  S.gistBusy = true; renderMain();
+  findGist(token).then(function (id) {
+    writeLS(GIST_KEY, { token: token, id: id || '', last: 0, lastDay: '', err: '' });
+    S.gistBusy = false;
+    if (id && !hasAnyData()) { toast('Found your backup. Tap Restore From GitHub to load it.'); renderMain(); return; }
+    return uploadGist(false).then(function () { renderMain(); });
+  }, function (e) { S.gistBusy = false; renderMain(); toast(ghErr(e)); });
+}
+function restoreGist() {
+  var cfg = gistCfg();
+  if (!cfg.token) return;
+  S.gistBusy = true; renderMain();
+  (cfg.id ? Promise.resolve(cfg.id) : findGist(cfg.token)).then(function (id) {
+    if (!id) throw Object.assign(new Error('none'), { none: true });
+    return ghFetch(cfg.token, '/gists/' + id).then(function (g) {
+      var f = g.files && g.files[GIST_FILE];
+      if (!f) throw Object.assign(new Error('none'), { none: true });
+      return f.truncated && f.raw_url ? fetch(f.raw_url).then(function (r) { return r.text(); }) : f.content;
+    });
+  }).then(function (text) { S.gistBusy = false; stageImport(text); },
+    function (e) { S.gistBusy = false; renderMain(); toast(e && e.none ? 'No backup found on GitHub yet.' : ghErr(e)); });
+}
+function whenText(ms) { return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+
 function applyImport(o) {
   S.days = o.days || {}; S.foods = o.foods || {}; S.meals = o.meals || {};
   S.settings = normSettings(o.settings || {});
