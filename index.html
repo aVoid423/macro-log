@@ -150,6 +150,24 @@ details.vm .nlist { padding-top: 6px; }
 .macro .amt.over b { color: var(--over); }
 .bar { grid-column: 1 / -1; height: 8px; border-radius: 2px; background: var(--fill); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--col); border-radius: 2px; }
+.bar.two { display: flex; }
+.bar.two i { flex: none; border-radius: 0; }
+.bar.two i:first-child { border-radius: 2px 0 0 2px; }
+.bar.two i.add { opacity: 0.42; border-radius: 0 2px 2px 0; }
+.amt .arrow { color: var(--muted); font-weight: 600; }
+.kickrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.miniseg { display: inline-grid; grid-auto-flow: column; border: 1.5px solid var(--hair); border-radius: 999px; overflow: hidden; }
+.miniseg button { border: 0; background: none; font-size: 12px; font-weight: 800; padding: 5px 12px; color: var(--muted); }
+.miniseg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.after { display: flex; flex-direction: column; gap: 9px; }
+.after h4 { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 0; }
+.after .macro .nm, .mealbars .macro .nm { font-size: 13.5px; }
+.after .macro .amt, .mealbars .macro .amt { font-size: 13px; }
+.after .bar, .mealbars .bar { height: 7px; }
+.mealbars { padding: 10px 14px 12px; border-bottom: 1.5px solid var(--hair); display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--fill) 45%, transparent); }
+.mealbars details > summary { list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--accent); padding: 2px 0; }
+.mealbars details > summary::-webkit-details-marker { display: none; }
+.mealbars details .nlist { padding-top: 8px; gap: 8px; }
 .nlist { display: flex; flex-direction: column; gap: 10px; }
 .nlist .macro .nm { font-weight: 700; font-size: 14px; }
 
@@ -517,7 +535,7 @@ var ICONS = {
   flame: ['M12 3c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.7 3-5.7 0 2 1 3.4 2.2 3.7C11 9.5 11 6 12 3z'],
   bars: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3']
 };
-var APP_VERSION = '1.0';
+var APP_VERSION = '1.1';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -595,7 +613,7 @@ var S = {
   tab: 'today', date: todayKey(), range: 7, lib: 'foods', foodFilter: '', tag: null, calMonth: todayKey().slice(0, 7),
   settings: normSettings(null), days: {}, foods: {}, meals: {},
   store: 'loading', ready: false, mirror: false, slow: false, netErr: false, readonly: false,
-  deferred: false, setOpen: {}, nutOpen: false, presetOpen: false, vmOpen: false, migrated: false
+  deferred: false, setOpen: {}, nutOpen: false, presetOpen: false, vmOpen: true, migrated: false, factMode: 'eaten', mealOpen: {}
 };
 var A = null;
 var col = null, LSK = 'macro-log-v2:local';
@@ -793,6 +811,7 @@ function migrateFoods(list) {
 }
 var lastToday = todayKey();
 function init() {
+  try { S.factMode = localStorage.getItem('macro-log-facts') === 'left' ? 'left' : 'eaten'; } catch (e) {}
   loadMirror();
   S.store = 'local'; S.ready = true; pending = {};
   renderMain();
@@ -968,7 +987,7 @@ function amountPicker(o) {
 
 /* ---------- shell ---------- */
 function go(tab, dir) {
-  if (tab !== S.tab) { S.setOpen = {}; S.vmOpen = false; S.presetOpen = false; S.nutOpen = false; S.importData = null; S.backupText = ''; }
+  if (tab !== S.tab) { S.setOpen = {}; S.vmOpen = true; S.mealOpen = {}; S.presetOpen = false; S.nutOpen = false; S.importData = null; S.backupText = ''; }
   S.tab = tab; renderMain(); window.scrollTo(0, 0);
   if (dir) { var m = $('#main'); m.classList.remove('in-l', 'in-r'); void m.offsetWidth; m.classList.add(dir === 'l' ? 'in-l' : 'in-r'); }
 }
@@ -1004,44 +1023,62 @@ function dayHead(k) {
       isToday ? h('div', { class: 'dh-sub' }, 'Today') : h('button', { class: 'link', type: 'button', style: 'padding:2px 4px', onclick: function () { S.date = todayKey(); renderMain(); } }, 'Back to Today')),
     h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Next day', disabled: isToday, onclick: function () { S.date = addDays(S.date, 1); renderMain(); } }, icon(ICONS.next)));
 }
-function barRow(label, color, amount, goal, unit, isLimit, dot) {
-  var pct = goal ? amount / goal * 100 : 0, over = isLimit && goal && amount > goal;
-  var c = over ? 'var(--over)' : color;
-  return h('div', { class: 'macro', style: '--col:' + c },
-    h('div', { class: 'nm' }, dot ? h('span', { class: 'dot' }) : null, label),
-    h('div', { class: 'amt num' + (over ? ' over' : '') }, h('b', null, fmtN(amount) + (goal ? '' : ' ' + unit)), goal ? ' / ' + fmtN(goal) + ' ' + unit : ''),
-    goal ? h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, pct) + '%' })) : null);
+/* opts.left: show what's left of the target; opts.add: preview an amount about to be added */
+function barRow(label, color, amount, goal, unit, isLimit, dot, opts) {
+  opts = opts || {};
+  var add = num(opts.add), after = amount + add, over = isLimit && goal && after > goal;
+  var c = over ? 'var(--over)' : color, amt;
+  if (opts.add !== undefined) {
+    amt = h('div', { class: 'amt num' + (over ? ' over' : '') }, fmtN(amount), h('span', { class: 'arrow' }, ' \u2192 '), h('b', null, fmtN(after) + (goal ? '' : ' ' + unit)), goal ? ' / ' + fmtN(goal) + ' ' + unit : '');
+  } else if (opts.left && goal) {
+    var rem = goal - amount;
+    amt = h('div', { class: 'amt num' + (over ? ' over' : '') }, h('b', null, fmtN(Math.abs(rem)) + ' ' + unit), rem >= 0 ? ' Left' : ' Over');
+  } else {
+    amt = h('div', { class: 'amt num' + (over ? ' over' : '') }, h('b', null, fmtN(amount) + (goal ? '' : ' ' + unit)), goal ? ' / ' + fmtN(goal) + ' ' + unit : '');
+  }
+  var bar = null;
+  if (goal) {
+    var p1 = Math.min(100, amount / goal * 100), p2 = Math.min(100 - p1, Math.max(0, add) / goal * 100);
+    bar = opts.add !== undefined ? h('div', { class: 'bar two' }, h('i', { style: 'width:' + p1 + '%' }), h('i', { class: 'add', style: 'width:' + p2 + '%' }))
+      : h('div', { class: 'bar' }, h('i', { style: 'width:' + p1 + '%' }));
+  }
+  return h('div', { class: 'macro', style: '--col:' + c }, h('div', { class: 'nm' }, dot ? h('span', { class: 'dot' }) : null, label), amt, bar);
 }
-function nutRow(k, amount) {
-  var N = NUT[k], g = goalOf(k);
-  var color = N.kind === 'limit' ? 'var(--muted)' : (g && amount >= g ? 'var(--ok)' : 'var(--n)');
-  return barRow(N.name, color, amount || 0, g, N.unit, N.kind === 'limit', false);
+function nutRow(k, amount, opts) {
+  var N = NUT[k], g = goalOf(k), a = (amount || 0) + num(opts && opts.add);
+  var color = N.kind === 'limit' ? 'var(--muted)' : (g && a >= g ? 'var(--ok)' : 'var(--n)');
+  return barRow(N.name, color, amount || 0, g, N.unit, N.kind === 'limit', false, opts);
 }
+function setFactMode(m) { S.factMode = m; try { localStorage.setItem('macro-log-facts', m); } catch (e) {} renderMain(); }
 function factsPanel(t, g) {
-  var left = g.kcal - t.kcal;
+  var left = g.kcal - t.kcal, lm = S.factMode === 'left', o = { left: lm };
   return h('section', { class: 'facts', 'aria-label': 'Totals for the day' },
-    h('div', { class: 'kicker' }, 'Nutrition Facts'),
+    h('div', { class: 'kickrow' }, h('div', { class: 'kicker' }, 'Nutrition Facts'),
+      h('div', { class: 'miniseg', role: 'group', 'aria-label': 'Show eaten or left' }, [['eaten', 'Eaten'], ['left', 'Left']].map(function (m) {
+        return h('button', { type: 'button', 'aria-pressed': S.factMode === m[0] ? 'true' : 'false', onclick: function () { setFactMode(m[0]); } }, m[1]);
+      }))),
     h('div', { class: 'rule-xl' }),
     h('div', { class: 'cal' },
-      h('div', { class: 'name' }, 'Calories', h('small', null, 'Target ' + fmt(g.kcal))),
-      h('div', { class: 'big num' }, fmt(t.kcal))),
+      h('div', { class: 'name' }, lm ? (left >= 0 ? 'Calories Left' : 'Calories Over') : 'Calories', h('small', null, 'Target ' + fmt(g.kcal))),
+      h('div', { class: 'big num', style: lm && left < 0 ? 'color:var(--over)' : null }, fmt(lm ? Math.abs(left) : t.kcal))),
     h('div', { class: 'rule-m' }),
-    h('div', { class: 'left num' + (left < 0 ? ' over' : '') }, left >= 0 ? fmt(left) + ' Calories Left' : fmt(-left) + ' Calories Over'),
+    lm ? h('div', { class: 'left num' }, fmt(t.kcal) + ' Calories Eaten')
+      : h('div', { class: 'left num' + (left < 0 ? ' over' : '') }, left >= 0 ? fmt(left) + ' Calories Left' : fmt(-left) + ' Calories Over'),
     h('div', { class: 'rule-s' }),
-    barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true),
+    barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true, o),
     h('div', { class: 'rule-s' }),
-    barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true),
+    barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true, o),
     h('div', { class: 'rule-s' }),
-    barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true),
+    barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true, o),
     h('div', { class: 'rule-m' }),
-    vitaminsMenu(t));
+    vitaminsMenu(t, o));
 }
-function vitaminsMenu(t) {
+function vitaminsMenu(t, o) {
   var pins = S.settings.pinned;
   var det = h('details', { class: 'vm', open: S.vmOpen, ontoggle: function () { S.vmOpen = det.open; } },
     h('summary', null, 'Vitamins and Minerals', h('span', { class: 'sub' }, pins.length + ' Tracked'), h('span', { class: 'chev' }, icon(ICONS.down))),
     h('div', { class: 'nlist' },
-      pins.length ? pins.map(function (k) { return nutRow(k, t.n[k] || 0); }) : h('p', { class: 'hint' }, 'Pick nutrients to show here in Settings.'),
+      pins.length ? pins.map(function (k) { return nutRow(k, t.n[k] || 0, o); }) : h('p', { class: 'hint' }, 'Pick nutrients to show here in Settings.'),
       h('button', { class: 'link', type: 'button', style: 'align-self:flex-start;padding-left:0', onclick: openNutrients }, 'See All Nutrients')));
   return det;
 }
@@ -1098,12 +1135,25 @@ function mealSection(id, name, items) {
         openMealEditor(null, items.map(function (e) { return { name: e.name, serving: e.serving, grams: e.grams, ml: e.ml, amt: e.amt || e.qty || 1, unit: e.unit || 'serving', qty: num(e.qty) || 1, kcal: e.kcal, p: e.p, c: e.c, f: e.f, n: clone(e.n || {}) }; }), other ? '' : name);
       } }, 'Save as Meal') : null,
       other ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Add to ' + name, onclick: function () { openAdd(id, 'search'); } }, '+ Add')),
+    items.length ? mealBars(id, items) : null,
     items.length ? h('ul', null, items.map(function (e) {
       return swipeRow(h('button', { class: 'row', type: 'button', onclick: function () { openEdit(e.id); } },
         h('span', { class: 't' }, e.name),
         h('span', { class: 'k num' }, fmt(totals([e]).kcal)),
         h('span', { class: 'm num' }, amountText(e) + '  ·  ' + macroLine(totals([e])))), e.name, function () { removeEntry(e.id); }, 'flat');
     })) : h('p', { class: 'empty' }, 'Nothing logged yet.'));
+}
+function mealBars(id, items) {
+  var t = totals(items), g = dayGoals(S.date), pins = S.settings.pinned;
+  var det = h('details', { open: !!S.mealOpen[id], ontoggle: function () { S.mealOpen[id] = det.open; } },
+    h('summary', null, 'Vitamins and Minerals in This Meal'),
+    h('div', { class: 'nlist' }, pins.length ? pins.map(function (k) { return nutRow(k, t.n[k] || 0); }) : h('p', { class: 'hint' }, 'Pick nutrients to track in Settings.')));
+  return h('div', { class: 'mealbars', 'aria-label': 'Meal totals' },
+    barRow('Calories', 'var(--ink)', t.kcal, g.kcal, 'kcal', false, false),
+    barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true),
+    barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true),
+    barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true),
+    det);
 }
 function removeEntry(id) {
   if (!canWrite()) return;
@@ -1172,12 +1222,12 @@ function applyTheme() {
 var DOWS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function bankStart(k) {
   var s0 = bankStartRaw(k), r = S.settings.bankResetAt;
-  if (r && r > s0 && r <= addDays(k, 1)) s0 = r;
+  if (r && r > s0 && r <= k) s0 = r;
   return s0;
 }
 function resetBank() {
   if (!canWrite()) return;
-  S.settings.bankResetAt = addDays(todayKey(), 1); saveSettings(0); renderMain(); toast('Bank reset. It starts fresh tomorrow.');
+  S.settings.bankResetAt = todayKey(); saveSettings(0); renderMain(); toast('Bank reset to zero. Today adds when the day ends.');
 }
 function confirmBtn(label, cls, fn) {
   var armed = false, b = h('button', { class: cls, type: 'button', onclick: function () {
@@ -1217,13 +1267,18 @@ function bankAt(k) {
   return { bal: Math.round(sum), start: s0, days: days };
 }
 function bankCard(k) {
-  var b = bankAt(k), before = b.start >= k ? 0 : bankAt(addDays(k, -1)).bal, isToday = k === todayKey(), nr = nextReset(k);
-  var left = dayGoals(k).kcal - totals(day(k).entries).kcal;
+  /* today is still in progress, so the bank shows completed days only; past days show their end-of-day balance */
+  var isToday = k === todayKey(), start = bankStart(k), nr = nextReset(k);
+  var bal = isToday ? (start >= k ? 0 : bankAt(addDays(k, -1)).bal) : bankAt(k).bal;
+  var eaten = (day(k).entries || []).length, left = dayGoals(k).kcal - totals(day(k).entries).kcal;
+  function sgn(v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + fmt(Math.abs(v)); }
+  var reset = S.settings.bankResetAt === start;
   return h('section', { class: 'card bank', 'aria-label': 'Calorie bank' },
-    h('div', { class: 'brow' }, ttl('wallet', '--c', 'Calorie Bank'), h('span', { class: 'sub' }, b.start > k ? 'Reset Today  ·  Starts Fresh Tomorrow' : S.settings.bankFreq === 'never' && !S.settings.bankResetAt ? 'Since Day 1' : 'Since ' + shortDate(b.start) + (nr ? '  ·  Resets ' + shortDate(nr) : ''))),
+    h('div', { class: 'brow' }, ttl('wallet', '--c', 'Calorie Bank'), h('span', { class: 'sub' }, (reset && start === k ? 'Reset Today' : S.settings.bankFreq === 'never' && !S.settings.bankResetAt ? 'Since Day 1' : 'Since ' + shortDate(start)) + (nr ? '  \u00b7  Resets ' + shortDate(nr) : ''))),
     h('div', { class: 'brow' },
-      h('div', { class: 'bv num ' + (b.bal > 0 ? 'pos' : b.bal < 0 ? 'neg' : '') }, (b.bal > 0 ? '+' : b.bal < 0 ? '−' : '') + fmt(Math.abs(b.bal)) + ' kcal'),
-      h('span', { class: 'sub num' }, isToday ? 'Left Today With Bank: ' + (left + before < 0 ? '−' : '') + fmt(Math.abs(left + before)) : '')));
+      h('div', { class: 'bv num ' + (bal > 0 ? 'pos' : bal < 0 ? 'neg' : '') }, sgn(bal) + ' kcal'),
+      isToday ? h('span', { class: 'sub num' }, 'Left Today With Bank: ' + (left + bal < 0 ? '\u2212' : '') + fmt(Math.abs(left + bal))) : null),
+    isToday ? h('span', { class: 'sub num' }, eaten ? 'Today so far: ' + sgn(left) + ' kcal, added when the day ends' : 'Today is added when the day ends') : null);
 }
 
 function calStatus(item, k) {
@@ -1233,7 +1288,7 @@ function calStatus(item, k) {
   if (item === 'weigh') return d.weight ? 'met' : 'none';
   if (item === 'water') return !d.water ? 'none' : d.water >= g.water ? 'met' : 'miss';
   if (!(d.entries || []).length) return 'none';
-  if (item === 'kcal') return bankAt(k).bal < 0 ? 'miss' : 'met';
+  if (item === 'kcal') return k === todayKey() ? 'none' : bankAt(k).bal < 0 ? 'miss' : 'met';
   var t = totals(d.entries), v = t[item], goal = g[item];
   if (!goal) return 'none';
   if (item === 'p') return v >= goal * (1 - m) ? 'met' : 'miss';
@@ -1285,7 +1340,7 @@ function viewCalendar() {
         h('span', null, h('i', { style: 'background:var(--ok)' }), 'Target Met'),
         h('span', null, h('i', { style: 'background:var(--over)' }), 'Missed'),
         h('span', null, h('i', { style: 'background:var(--fill);outline:1px solid var(--hair)' }), 'Not Tracked')),
-      h('p', { class: 'hint', style: 'margin-top:8px' }, 'Calories count as met when your calorie bank ends the day at zero or above. Carbs and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water counts when you hit the target.')));
+      h('p', { class: 'hint', style: 'margin-top:8px' }, 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. Carbs and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water counts when you hit the target.')));
 }
 
 /* ---------- foods and meals library ---------- */
@@ -1597,9 +1652,9 @@ function viewSettings() {
         h('select', { class: 'sel fit', id: 'bank-day', onchange: function (e) { if (st.bankFreq === 'monthly') st.bankDom = num(e.target.value); else st.bankDow = num(e.target.value); saveSettings(0); renderMain(); } },
           st.bankFreq === 'monthly' ? Array.from({ length: 28 }, function (_, i) { return h('option', { value: String(i + 1), selected: st.bankDom === i + 1 }, String(i + 1)); })
             : DOWS.map(function (dn, i) { return h('option', { value: String(i), selected: st.bankDow === i }, dn); }))),
-    st.bankFreq !== 'never' ? h('p', { class: 'hint' }, (bankStart(todayKey()) > todayKey() ? 'Reset today, so the bank starts fresh tomorrow' : 'Current period started ' + shortDate(bankStart(todayKey()))) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null,
+    st.bankFreq !== 'never' ? h('p', { class: 'hint' }, 'Current period started ' + shortDate(bankStart(todayKey())) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null,
     h('div', { class: 'fld' }, h('span', null, 'Reset Now'),
-      h('p', { class: 'hint' }, 'Sets the bank to zero. Today won\u2019t count, and it starts fresh tomorrow. Your logs aren\u2019t changed.'),
+      h('p', { class: 'hint' }, 'Sets the bank to zero now. Today still counts once the day ends. Your logs aren\u2019t changed.'),
       confirmBtn('Reset Bank Now', 'btn', resetBank)));
 
   var lookSec = secBox('look', 'Color Scheme',
@@ -2042,6 +2097,17 @@ function updatePreview() {
   var p = $('#preview'); if (!p || !A || !A.draft) return;
   var it = itemFromDraft(A.draft), q = draftQty();
   p.textContent = (A.mode === 'log' ? 'You ate: ' : 'Per serving: ') + fmt(it.kcal * q) + ' kcal  ·  P ' + g1(it.p * q) + '  C ' + g1(it.c * q) + '  F ' + g1(it.f * q);
+  var box = $('#after');
+  if (!box || A.mode !== 'log') return;
+  var base = totals((day(S.date).entries || []).filter(function (e) { return e.id !== A.editId; })), g = dayGoals(S.date), pins = S.settings.pinned;
+  box.textContent = '';
+  add(box, [h('h4', null, (A.editId ? 'Day Totals With This Entry' : 'Day Totals After Adding')),
+    barRow('Calories', 'var(--ink)', base.kcal, g.kcal, 'kcal', false, false, { add: it.kcal * q }),
+    barRow('Protein', 'var(--p)', base.p, g.p, 'g', false, true, { add: it.p * q }),
+    barRow('Carbs', 'var(--c)', base.c, g.c, 'g', false, true, { add: it.c * q }),
+    barRow('Fat', 'var(--f)', base.f, g.f, 'g', false, true, { add: it.f * q }),
+    pins.length ? h('h4', null, 'Vitamins and Minerals') : null,
+    pins.map(function (k) { return nutRow(k, base.n[k] || 0, { add: num(it.n[k]) * q }); })]);
 }
 /* ---------- food databases: USDA FoodData Central (everyday foods) and Open Food Facts (packaged foods, barcodes) ---------- */
 var FDC = 'https://api.nal.usda.gov/fdc/v1/';
@@ -2349,6 +2415,7 @@ function formView() {
     h('div', { class: 'row3' }, field('Protein g', 'p'), field('Carbs g', 'c'), field('Fat g', 'f')),
     moreNutrients(),
     h('p', { class: 'preview num', id: 'preview' }),
+    food ? null : h('div', { class: 'card after', id: 'after' }),
     food ? tagEditor(d.tags) : mealChips(),
     !food && !A.editId && !A.fromSaved ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!d.save, onchange: function (e) { d.save = e.target.checked; } }), 'Save to My Foods') : null,
     A.err ? h('p', { class: 'err' }, A.err) : null,
@@ -2375,6 +2442,7 @@ function logView() {
       nc ? h('div', { class: 'sub' }, 'Plus ' + plural(nc, 'vitamin and mineral value')) : null),
     h('div', { class: 'fld' }, h('span', null, 'How Much You Ate'), picker.el),
     h('p', { class: 'preview num', id: 'preview' }),
+    h('div', { class: 'card after', id: 'after' }),
     mealChips(),
     fresh ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!d.save, onchange: function (e) { d.save = e.target.checked; } }), 'Save to My Foods') : null,
     A.err ? h('p', { class: 'err' }, A.err) : null,
