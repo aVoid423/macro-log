@@ -535,7 +535,7 @@ var ICONS = {
   flame: ['M12 3c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.7 3-5.7 0 2 1 3.4 2.2 3.7C11 9.5 11 6 12 3z'],
   bars: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3']
 };
-var APP_VERSION = '1.1';
+var APP_VERSION = '1.1.1';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -1054,7 +1054,7 @@ function factsPanel(t, g) {
   var left = g.kcal - t.kcal, lm = S.factMode === 'left', o = { left: lm };
   return h('section', { class: 'facts', 'aria-label': 'Totals for the day' },
     h('div', { class: 'kickrow' }, h('div', { class: 'kicker' }, 'Nutrition Facts'),
-      h('div', { class: 'miniseg', role: 'group', 'aria-label': 'Show eaten or left' }, [['eaten', 'Eaten'], ['left', 'Left']].map(function (m) {
+      h('div', { class: 'miniseg', role: 'group', 'aria-label': 'Show consumed or left' }, [['eaten', 'Consumed'], ['left', 'Left']].map(function (m) {
         return h('button', { type: 'button', 'aria-pressed': S.factMode === m[0] ? 'true' : 'false', onclick: function () { setFactMode(m[0]); } }, m[1]);
       }))),
     h('div', { class: 'rule-xl' }),
@@ -1062,7 +1062,7 @@ function factsPanel(t, g) {
       h('div', { class: 'name' }, lm ? (left >= 0 ? 'Calories Left' : 'Calories Over') : 'Calories', h('small', null, 'Target ' + fmt(g.kcal))),
       h('div', { class: 'big num', style: lm && left < 0 ? 'color:var(--over)' : null }, fmt(lm ? Math.abs(left) : t.kcal))),
     h('div', { class: 'rule-m' }),
-    lm ? h('div', { class: 'left num' }, fmt(t.kcal) + ' Calories Eaten')
+    lm ? h('div', { class: 'left num' }, fmt(t.kcal) + ' Calories Consumed')
       : h('div', { class: 'left num' + (left < 0 ? ' over' : '') }, left >= 0 ? fmt(left) + ' Calories Left' : fmt(-left) + ' Calories Over'),
     h('div', { class: 'rule-s' }),
     barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true, o),
