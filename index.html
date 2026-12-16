@@ -764,6 +764,13 @@ function init() {
   renderMain();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded || A) return;
+      reloaded = true; persist(); location.reload();
+    });
+  }
   dailyBackups();
   if (/^#add=/.test(location.hash)) {
     var shared = location.href;

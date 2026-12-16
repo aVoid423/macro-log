@@ -1,6 +1,6 @@
 /* Macro Log offline support: the app itself is cached so it opens with no signal.
    Food database lookups always go to the network and are never cached. */
-var VERSION = 'macro-log-v1';
+var VERSION = 'macro-log-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 var RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
@@ -19,15 +19,22 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
 
-  /* the app's own files: answer from the cache at once, refresh it in the background */
+  /* the app's own files: get the newest version when online (skipping the browser's HTTP cache),
+     fall back to the saved copy when offline or when the network takes more than 4 seconds */
   if (url.origin === self.location.origin) {
     e.respondWith(caches.open(VERSION).then(function (c) {
-      return c.match(req, { ignoreSearch: true }).then(function (hit) {
-        var fresh = fetch(req).then(function (res) {
-          if (res && res.ok) c.put(req, res.clone());
-          return res;
-        }).catch(function () { return hit || c.match('./index.html'); });
-        return hit || fresh;
+      var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
+        if (res && res.ok) c.put(req, res.clone());
+        return res;
+      });
+      var slow = new Promise(function (resolve) { setTimeout(resolve, 4000); }).then(function () {
+        return c.match(req, { ignoreSearch: true });
+      });
+      return Promise.race([net.catch(function () { return null; }), slow]).then(function (res) {
+        if (res) return res;
+        return net.catch(function () { return null; }).then(function (r) {
+          return r || c.match(req, { ignoreSearch: true }).then(function (hit) { return hit || c.match('./index.html'); });
+        });
       });
     }));
     return;
