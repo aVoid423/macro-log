@@ -26,6 +26,8 @@ button, .tab, .chip, .btn, summary { touch-action: manipulation; -webkit-user-se
 .scanbox { position: relative; border-radius: 12px; overflow: hidden; background: #000000; aspect-ratio: 4 / 3; max-width: 100%; }
 .scanbox video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scanline { position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: #FF4D4D; box-shadow: 0 0 10px #FF4D4D; }
+.qrbox { background: #FFFFFF; border-radius: 12px; padding: 12px; align-self: center; width: min(100%, 300px); }
+.qrbox svg { width: 100%; height: auto; display: block; }
 .srcnote { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 textarea.backup { width: 100%; min-height: 110px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; padding: 10px; border-radius: 10px; border: 1.5px solid var(--hair); background: var(--bg); color: var(--ink); }
 a.btn { text-decoration: none; color: var(--ink); align-self: flex-start; }
@@ -763,6 +765,11 @@ function init() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
   dailyBackups();
+  if (/^#add=/.test(location.hash)) {
+    var shared = location.href;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    openReceive(shared, true);
+  }
   /* the app can sit open overnight: move to the new day when it comes back */
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
@@ -1251,7 +1258,9 @@ function viewFoods() {
   if (S.tag && !tags.some(function (t) { return lc(t) === lc(S.tag); })) S.tag = null;
   return h('div', { class: 'stack' },
     h('div', { class: 'pagehead' }, h('h2', null, 'My Foods'),
-      h('button', { class: 'btn primary small', type: 'button', onclick: function () { if (isMeals) openMealEditor(null); else openFoodEditor(null); } }, isMeals ? 'New Meal' : 'New Food')),
+      h('div', { class: 'btnrow' },
+        h('button', { class: 'btn small', type: 'button', onclick: function () { openReceive(null); } }, 'Add Shared'),
+        h('button', { class: 'btn primary small', type: 'button', onclick: function () { if (isMeals) openMealEditor(null); else openFoodEditor(null); } }, isMeals ? 'New Meal' : 'New Food'))),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Library' }, [['foods', 'Foods'], ['meals', 'Meals']].map(function (x) {
       return h('button', { type: 'button', 'aria-pressed': S.lib === x[0] ? 'true' : 'false', onclick: function () { S.lib = x[0]; S.tag = null; renderMain(); } }, x[1]);
     })),
@@ -1754,6 +1763,140 @@ function restoreGist() {
 }
 function whenText(ms) { return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
 
+/* ---------- sharing foods and meals by link or QR code ---------- */
+function b64u(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(str) { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function pipeBytes(bytes, tr) { return new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+function encodeShare(obj) {
+  var bytes = new TextEncoder().encode(JSON.stringify(obj)), plain = 'j' + b64u(bytes);
+  if (typeof CompressionStream === 'undefined') return Promise.resolve(plain);
+  try { return pipeBytes(bytes, new CompressionStream('deflate')).then(function (z) { var c = 'z' + b64u(z); return c.length < plain.length ? c : plain; }, function () { return plain; }); }
+  catch (e) { return Promise.resolve(plain); }
+}
+function decodeShare(text) {
+  try {
+    var code = String(text || '').trim(), m = code.match(/[#&?]add=([A-Za-z0-9_-]+)/);
+    if (m) code = m[1];
+    if (!/^[zj][A-Za-z0-9_-]+$/.test(code)) return Promise.reject(new Error('bad'));
+    var body = unb64u(code.slice(1));
+    var p = code[0] === 'z' ? (typeof DecompressionStream === 'undefined' ? Promise.reject(new Error('old')) : pipeBytes(body, new DecompressionStream('deflate'))) : Promise.resolve(body);
+    return p.then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+  } catch (e) { return Promise.reject(e); }
+}
+function slimN(n) { var o = {}; Object.keys(n || {}).forEach(function (k) { if (NUT[k] && num(n[k]) > 0) o[k] = r2(num(n[k])); }); return o; }
+function slimItem(x, withAmt) {
+  var o = { name: String(x.name || '').slice(0, 80), serving: String(x.serving || '1 serving').slice(0, 60), kcal: Math.round(num(x.kcal)), p: r1(num(x.p)), c: r1(num(x.c)), f: r1(num(x.f)) };
+  var n = slimN(x.n); if (Object.keys(n).length) o.n = n;
+  if (num(x.grams) > 0) o.grams = r1(num(x.grams));
+  if (num(x.ml) > 0) o.ml = r1(num(x.ml));
+  if (withAmt) { o.amt = num(x.amt) || 1; o.unit = MASS[x.unit] || VOL[x.unit] ? x.unit : 'serving'; o.qty = r2(num(x.qty) || 1); }
+  return o;
+}
+function sharePayload(kind, x) {
+  var d = slimItem(x, false);
+  if (kind === 'm') { delete d.kcal; delete d.p; delete d.c; delete d.f; delete d.n; delete d.serving; d.servings = mealServings(x); d.items = (x.items || []).map(function (i) { return slimItem(i, true); }); }
+  if ((x.tags || []).length) d.tags = x.tags.slice(0, 10).map(function (s) { return String(s).slice(0, 24); });
+  return { v: 1, k: kind, d: d };
+}
+function shareBase() { return location.origin + location.pathname; }
+function openShare(kind, x) {
+  A = { view: 'share', kind: kind, name: x.name, link: '', qr: null, qrMsg: 'Making the QR code…', err: '' };
+  renderSheet();
+  encodeShare(sharePayload(kind, x)).then(function (code) {
+    if (!A || A.view !== 'share') return;
+    A.link = shareBase() + '#add=' + code;
+    renderSheet();
+    if (A.link.length > 2600) { A.qrMsg = 'This one has too much detail for a QR code. Send the link instead.'; renderSheet(); return; }
+    return loadZX().then(function (ZX) {
+      if (!A || A.view !== 'share') return;
+      var hints = new Map();
+      hints.set(ZX.EncodeHintType.ERROR_CORRECTION, 'L');
+      hints.set(ZX.EncodeHintType.MARGIN, 2);
+      A.qr = new ZX.BrowserQRCodeSvgWriter().write(A.link, 300, 300, hints);
+      renderSheet();
+    });
+  }).catch(function () { if (!A || A.view !== 'share') return; A.qrMsg = A.link ? 'The QR code couldn’t be made offline. Send the link instead.' : ''; if (!A.link) A.err = 'Couldn’t make a share link.'; renderSheet(); });
+}
+function shareView() {
+  var canShare = !!navigator.share;
+  return h('div', { class: 'form' },
+    h('p', { class: 'hint' }, 'Send "' + A.name + '" to someone who uses Macro Log. It includes the serving, macros and vitamins' + (A.kind === 'm' ? ', plus every food in the meal.' : '.')),
+    A.err ? h('p', { class: 'err' }, A.err) : null,
+    A.qr ? h('div', { class: 'qrbox', 'aria-label': 'QR code for ' + A.name }, A.qr) : h('p', { class: 'hint' }, A.qrMsg),
+    A.link ? h('div', { class: 'btnrow' },
+      canShare ? h('button', { class: 'btn primary', type: 'button', onclick: function () { navigator.share({ title: A.name, text: 'Add "' + A.name + '" to Macro Log', url: A.link }).catch(function () {}); } }, 'Send Link') : null,
+      h('button', { class: 'btn' + (canShare ? '' : ' primary'), type: 'button', onclick: function () { copyText(A.link, 'Link copied'); } }, 'Copy Link')) : null,
+    h('p', { class: 'hint' }, 'To add it, they open Macro Log, go to Foods, tap Add Shared, then scan this code or paste the link.'));
+}
+function copyText(text, done) {
+  var p; try { p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no')); } catch (e) { p = Promise.reject(e); }
+  p.then(function () { toast(done); }, function () { toast('Couldn’t copy. Press and hold to copy instead.'); });
+}
+function isStandalone() { return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+function openReceive(text, fromLink) {
+  stopScan();
+  A = { view: 'receive', paste: '', incoming: null, err: '', scanning: false, fromLink: !!fromLink, link: text || '' };
+  renderSheet();
+  if (text) receiveCode(text);
+}
+function cleanShared(o) {
+  if (!o || o.v !== 1 || (o.k !== 'f' && o.k !== 'm') || !o.d || !o.d.name) return null;
+  var d = o.d, tags = Array.isArray(d.tags) ? d.tags.map(function (s) { return String(s).slice(0, 24); }).filter(Boolean).slice(0, 10) : [];
+  if (o.k === 'f') return { kind: 'f', item: Object.assign(slimItem(d, false), { n: slimN(d.n), tags: tags }) };
+  var items = (Array.isArray(d.items) ? d.items : []).slice(0, 60).map(function (i) { return Object.assign(slimItem(i, true), { n: slimN(i.n) }); });
+  if (!items.length) return null;
+  return { kind: 'm', item: { name: String(d.name).slice(0, 80), servings: num(d.servings) > 0 ? r2(num(d.servings)) : 1, items: items, tags: tags } };
+}
+function receiveCode(text) {
+  A.err = ''; A.link = String(text || '');
+  decodeShare(text).then(function (o) {
+    if (!A || A.view !== 'receive') return;
+    var c = cleanShared(o);
+    if (!c) { A.err = 'That isn’t a Macro Log food or meal.'; renderSheet(); return; }
+    A.incoming = c; renderSheet();
+  }, function (e) {
+    if (!A || A.view !== 'receive') return;
+    A.err = e && e.message === 'old' ? 'This phone needs a newer iOS to open shared items.' : 'That isn’t a Macro Log share link or QR code.';
+    renderSheet();
+  });
+}
+function addIncoming() {
+  if (!canWrite()) return;
+  var c = A.incoming, id = rid(), x = c.item, list = c.kind === 'm' ? S.meals : S.foods;
+  var taken = Object.keys(list).some(function (k) { return lc(list[k].name) === lc(x.name); });
+  var obj = Object.assign({}, x, { id: id, t: Date.now(), name: taken ? (x.name + ' (Shared)').slice(0, 80) : x.name });
+  list[id] = obj; touch((c.kind === 'm' ? 'm-' : 'f-') + id);
+  closeSheet(); S.tab = 'foods'; S.lib = c.kind === 'm' ? 'meals' : 'foods'; S.tag = null; S.foodFilter = '';
+  renderMain(); toast('Added to My Foods');
+}
+function receiveView() {
+  if (A.incoming) {
+    var c = A.incoming, x = c.item, meta = c.kind === 'm' ? mealMeta(x) : foodMeta(x);
+    var inBrowser = A.fromLink && !isStandalone();
+    return h('div', { class: 'form' },
+      h('div', { class: 'card logcard' }, h('span', { class: 'group-label', style: 'margin:0' }, c.kind === 'm' ? 'Shared Meal' : 'Shared Food'), h('h3', null, x.name), h('div', { class: 'sub num' }, meta),
+        c.kind === 'm' ? h('div', { class: 'sub' }, x.items.map(function (i) { return i.name; }).join(', ')) : null,
+        tagPills(x)),
+      inBrowser ? h('p', { class: 'note' }, 'This opened in the browser, which keeps a separate copy of the app. If you use Macro Log from your Home Screen, copy this link, open the app, go to Foods, tap Add Shared and paste it.') : null,
+      inBrowser ? h('div', { class: 'btnrow' },
+        h('button', { class: 'btn primary', type: 'button', onclick: function () { copyText(A.link, 'Link copied. Now open Macro Log from your Home Screen.'); } }, 'Copy Link'),
+        h('button', { class: 'btn', type: 'button', onclick: addIncoming }, 'Add Here Anyway'))
+      : h('div', { class: 'btnrow' },
+        h('button', { class: 'btn primary', type: 'button', onclick: addIncoming }, c.kind === 'm' ? 'Add to My Meals' : 'Add to My Foods'),
+        h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'Cancel')));
+  }
+  var pasteIn = h('input', { type: 'text', class: 'tin', id: 'share-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Paste the shared link', 'aria-label': 'Shared link', 'data-ekh': 'go', value: A.paste,
+    oninput: function (e) { A.paste = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); receiveCode(A.paste); } } });
+  return h('div', { class: 'form' },
+    h('p', { class: 'hint' }, 'Add a food or meal someone shared with you.'),
+    A.scanning ? h('div', { class: 'scanbox' }, h('video', { id: 'scan-video', playsinline: true, muted: true, autoplay: true })) : null,
+    A.scanning ? h('p', { class: 'hint', id: 'scan-msg' }, A.scanMsg) : null,
+    A.scanning ? h('button', { class: 'btn', type: 'button', onclick: function () { stopScan(); renderSheet(); } }, 'Stop Camera')
+      : h('button', { class: 'btn primary', type: 'button', style: 'align-self:flex-start', onclick: function () { startScan(true); } }, 'Scan QR Code'),
+    A.err ? h('p', { class: 'err' }, A.err) : null,
+    h('div', { class: 'fld' }, h('span', null, 'Or Paste the Link'), h('div', { class: 'addrow' }, pasteIn, h('button', { class: 'btn', type: 'button', onclick: function () { receiveCode(A.paste); } }, 'Open'))));
+}
+
 function applyImport(o) {
   S.days = o.days || {}; S.foods = o.foods || {}; S.meals = o.meals || {};
   S.settings = normSettings(o.settings || {});
@@ -1983,9 +2126,9 @@ function loadZX() {
   });
   return zxLoad;
 }
-function zxReader(ZX) {
+function zxReader(ZX, qr) {
   var hints = new Map();
-  hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E, ZX.BarcodeFormat.CODE_128]);
+  hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, qr ? [ZX.BarcodeFormat.QR_CODE] : [ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.EAN_8, ZX.BarcodeFormat.UPC_A, ZX.BarcodeFormat.UPC_E, ZX.BarcodeFormat.CODE_128]);
   hints.set(ZX.DecodeHintType.TRY_HARDER, true);
   return new ZX.BrowserMultiFormatReader(hints, 250);
 }
@@ -1993,23 +2136,23 @@ function stopScan() {
   if (scanner) { try { scanner.reset(); } catch (e) {} scanner = null; }
   if (A) A.scanning = false;
 }
-function startScan() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.err = 'The camera isn’t available here. Use Photo of Barcode instead.'; renderSheet(); return; }
+function startScan(qr) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.err = qr ? 'The camera isn’t available here. Paste the link instead.' : 'The camera isn’t available here. Use Photo of Barcode instead.'; renderSheet(); return; }
   A.err = ''; A.scanning = true; A.scanMsg = 'Starting the camera…'; renderSheet();
   loadZX().then(function (ZX) {
     if (!A || !A.scanning) return;
     var video = $('#scan-video');
     if (!video) return;
-    scanner = zxReader(ZX);
-    A.scanMsg = 'Hold the barcode inside the frame.';
+    scanner = zxReader(ZX, qr);
+    A.scanMsg = qr ? 'Point the camera at the QR code.' : 'Hold the barcode inside the frame.';
     var m = $('#scan-msg'); if (m) m.textContent = A.scanMsg;
     return scanner.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' } } }, video, function (result) {
-      if (result && A && A.scanning) { var code = result.getText(); stopScan(); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} lookupCode(code); }
+      if (result && A && A.scanning) { var code = result.getText(); stopScan(); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} if (qr) receiveCode(code); else lookupCode(code); }
     });
   }).catch(function (e) {
     stopScan();
     if (!A) return;
-    A.err = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Camera access is off for this app. Turn it on in the iPhone Settings app, or use Photo of Barcode.'
+    A.err = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Camera access is off for this app. Turn it on in the iPhone Settings app' + (qr ? ', or paste the link.' : ', or use Photo of Barcode.')
       : e && e.message === 'load' ? 'The barcode reader didn’t load. Check your connection and try again.'
       : 'The camera couldn’t start. Try Photo of Barcode instead.';
     renderSheet();
@@ -2149,6 +2292,7 @@ function formView() {
       h('button', { class: 'btn', type: 'button', onclick: function () { A.confirmDel = false; renderSheet(); } }, 'Keep It')) :
       h('div', { class: 'btnrow' },
         h('button', { class: 'btn primary', type: 'button', id: 'submit-btn', onclick: food ? submitFood : submitEntry }, primary),
+        food && A.foodId && S.foods[A.foodId] ? h('button', { class: 'btn', type: 'button', onclick: function () { openShare('f', S.foods[A.foodId]); } }, 'Share') : null,
         (food ? A.foodId : A.editId) ? h('button', { class: 'btn danger', type: 'button', onclick: function () { A.confirmDel = true; renderSheet(); } }, 'Delete') : null));
 }
 /* logging a saved food, meal, search or photo result: only the amount can change */
@@ -2279,6 +2423,7 @@ function mealEditView() {
           }) };
           touch('m-' + id); var was = !!A.mealId; closeSheet(); S.lib = 'meals'; renderMain(); toast(was ? 'Meal saved' : 'Meal Added to My Foods');
         } }, 'Save Meal'),
+        A.mealId && S.meals[A.mealId] ? h('button', { class: 'btn', type: 'button', onclick: function () { openShare('m', S.meals[A.mealId]); } }, 'Share') : null,
         A.mealId ? h('button', { class: 'btn danger', type: 'button', onclick: function () { A.confirmDel = true; renderSheet(); } }, 'Delete Meal') : null));
 }
 function weighView() {
@@ -2348,7 +2493,7 @@ function photoView() {
     A.scanning ? h('div', { class: 'scanbox' }, h('video', { id: 'scan-video', playsinline: true, muted: true, autoplay: true }), h('div', { class: 'scanline' })) : null,
     A.scanning ? h('p', { class: 'hint', id: 'scan-msg' }, A.scanMsg) : null,
     A.scanning ? h('button', { class: 'btn', type: 'button', onclick: function () { stopScan(); renderSheet(); } }, 'Stop Camera')
-      : h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', type: 'button', disabled: A.busy, onclick: startScan }, 'Scan Barcode'), pickerLabel('Photo of Barcode', false)),
+      : h('div', { class: 'btnrow' }, h('button', { class: 'btn primary', type: 'button', disabled: A.busy, onclick: function () { startScan(false); } }, 'Scan Barcode'), pickerLabel('Photo of Barcode', false)),
     !A.scanning && A.photoUrl ? h('img', { class: 'thumb', src: A.photoUrl, alt: 'Your photo' }) : null,
     !A.scanning && A.busy ? h('p', { class: 'hint' }, A.scanMsg) : null,
     A.err ? h('p', { class: 'err' }, A.err) : null,
@@ -2395,6 +2540,8 @@ function renderSheet(focusSearch) {
   if (A.view === 'mealedit') { body = mealEditView(); title = A.mealId ? 'Edit Meal' : 'New Meal'; }
   else if (A.view === 'nutrients') { body = nutrientsView(); title = 'All Nutrients'; }
   else if (A.view === 'weigh') { body = weighView(); title = 'Weigh In'; }
+  else if (A.view === 'share') { body = shareView(); title = A.kind === 'm' ? 'Share Meal' : 'Share Food'; }
+  else if (A.view === 'receive') { body = receiveView(); title = 'Add Shared'; }
   else if (A.view === 'food') { body = formView(); title = A.foodId ? 'Edit Food' : 'New Food'; }
   else {
     title = A.editId ? 'Edit Entry' : 'Add Food';
