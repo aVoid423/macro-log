@@ -46,6 +46,7 @@ a.btn { text-decoration: none; color: var(--ink); align-self: flex-start; }
   --n: #2B7C84;
   --over: #C42B22;
   --ok: #1F7A4D;
+  --water: #1F7BC9;
   --accent-l: #3452D1;
   --accent-d: #8EA2F7;
   --accent: var(--accent-l);
@@ -55,13 +56,18 @@ a.btn { text-decoration: none; color: var(--ink); align-self: flex-start; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1311; --surface: #171C19; --ink: #EDF1ED; --on-ink: #0F1311; --muted: #98A39C;
-    --hair: #2B332E; --fill: #222A25; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --accent: var(--accent-d); --on-accent: #0F1311;
+    --hair: #2B332E; --fill: #222A25; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --water: #6CB8F5; --accent: var(--accent-d); --on-accent: #0F1311;
     color-scheme: dark;
   }
 }
+:root[data-theme="grey"] {
+  --bg: #2C3130; --surface: #373D3B; --ink: #EEF1EF; --on-ink: #2C3130; --muted: #B5BDB9;
+  --hair: #4C5452; --fill: #444B49; --p: #A3B4FF; --c: #F2C062; --f: #F790AE; --n: #7FD0D6; --over: #FF8F85; --ok: #72D29A; --water: #84C6FF; --accent: var(--accent-d); --on-accent: #1F2322;
+  color-scheme: dark;
+}
 :root[data-theme="dark"] {
   --bg: #0F1311; --surface: #171C19; --ink: #EDF1ED; --on-ink: #0F1311; --muted: #98A39C;
-  --hair: #2B332E; --fill: #222A25; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --accent: var(--accent-d); --on-accent: #0F1311;
+  --hair: #2B332E; --fill: #222A25; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --water: #6CB8F5; --accent: var(--accent-d); --on-accent: #0F1311;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -150,7 +156,7 @@ details.vm .nlist { padding-top: 6px; }
 .card { background: var(--surface); border: 1.5px solid var(--hair); border-radius: 12px; padding: 14px; }
 .card h3 { font-weight: 800; font-size: 15px; }
 .sub { color: var(--muted); font-size: 13px; font-weight: 500; }
-.cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cardhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--surface); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -175,7 +181,18 @@ details.vm .nlist { padding-top: 6px; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--hair); background: var(--sw); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
 .wbar { height: 12px; border-radius: 3px; background: var(--fill); overflow: hidden; margin: 10px 0 12px; }
-.wbar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.wbar i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--water) 70%, var(--surface)), var(--water)); border-radius: 3px; }
+.ibadge { --bc: var(--accent); width: 32px; height: 32px; border-radius: 10px; display: inline-grid; place-items: center; flex: none; background: color-mix(in srgb, var(--bc) 17%, transparent); color: var(--bc); }
+.ibadge .ic { width: 19px; height: 19px; stroke-width: 2; }
+.ibadge.sm { width: 26px; height: 26px; border-radius: 8px; }
+.ibadge.sm .ic { width: 15px; height: 15px; }
+.ttl { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ttl h3 { min-width: 0; }
+.ver { text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 0 2px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ver b { color: var(--ink); font-weight: 900; }
+.sel.fit { flex: none; width: auto; min-width: 150px; align-self: flex-start; }
+.bank { border-left: 4px solid var(--c); }
+.bank .link { padding: 4px 0; }
 
 .meal { background: var(--surface); border: 1.5px solid var(--hair); border-radius: 12px; overflow: hidden; }
 .meal-h { display: flex; align-items: center; gap: 6px; padding: 10px 6px 10px 14px; border-bottom: 1.5px solid var(--hair); flex-wrap: wrap; }
@@ -252,7 +269,7 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .meal .swrow.flat:last-child .row { border-bottom: 0; }
 
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; }
-.seg button { min-height: 40px; border: 0; background: var(--surface); font-weight: 800; padding: 0 4px; }
+.seg button { min-height: 40px; border: 0; background: var(--surface); font-weight: 800; padding: 4px; line-height: 1.15; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .chart { width: 100%; height: auto; display: block; }
 .chart text { fill: var(--muted); font-family: var(--font); font-size: 10px; font-weight: 600; }
@@ -485,8 +502,24 @@ var ICONS = {
   progress: ['M3 20h18', 'M6 20v-7', 'M11 20V5', 'M16 20v-9', 'M21 20v-4'],
   settings: ['M4 7h9', 'M17 7h3', 'M15 5v4', 'M4 17h3', 'M11 17h9', 'M9 15v4'],
   prev: ['M15 5l-7 7 7 7'], next: ['M9 5l7 7-7 7'], plus: ['M12 5v14', 'M5 12h14'], close: ['M6 6l12 12', 'M18 6L6 18'],
-  up: ['M6 15l6-6 6 6'], down: ['M6 9l6 6 6-6']
+  up: ['M6 15l6-6 6 6'], down: ['M6 9l6 6 6-6'],
+  drop: ['M12 3c3.5 4.2 6 7.6 6 10.5A6 6 0 0 1 6 13.5C6 10.6 8.5 7.2 12 3z'],
+  scale: ['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8.5 11a3.5 3.5 0 0 1 7 0', 'M12 11l1.6-2.2'],
+  dumbbell: ['M6.5 6.5v11', 'M3.5 9v6', 'M17.5 6.5v11', 'M20.5 9v6', 'M6.5 12h11'],
+  wallet: ['M3 8h15a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', 'M4 8l11-4 2 4', 'M16.5 14h.01'],
+  pencil: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
+  pill: ['M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z', 'M7 10l7 7'],
+  target: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 12h.01'],
+  flag: ['M5 21V4', 'M5 4h11l-2 4 2 4H5'],
+  palette: ['M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.4-1.3-1.6-1.3-2.9 0-1 .8-1.5 1.8-1.5H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z', 'M7.5 11h.01', 'M10 7.5h.01', 'M14.5 7.5h.01'],
+  cloud: ['M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z'],
+  search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M20 20l-4-4'],
+  flame: ['M12 3c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.7 3-5.7 0 2 1 3.4 2.2 3.7C11 9.5 11 6 12 3z'],
+  bars: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3']
 };
+var APP_VERSION = '1.0';
+function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
+function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
 function numIn(attrs) { return h('input', Object.assign({ type: 'number', step: 'any', min: '0', autocomplete: 'off' }, attrs)); }
 
@@ -591,10 +624,11 @@ function normSettings(o) {
     waterSteps: steps.length ? steps : d.waterSteps,
     calItems: Array.isArray(o.calItems) ? o.calItems.filter(function (k) { return CAL[k]; }) : d.calItems,
     margin: num(o.margin) >= 1 && num(o.margin) <= 50 ? num(o.margin) : 10,
+    bankResetAt: typeof o.bankResetAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.bankResetAt) ? o.bankResetAt : null,
     bankFreq: ['weekly', 'biweekly', 'monthly', 'never'].indexOf(o.bankFreq) >= 0 ? o.bankFreq : 'weekly',
     bankDow: num(o.bankDow) >= 0 && num(o.bankDow) <= 6 && o.bankDow !== undefined ? Math.round(num(o.bankDow)) : 1,
     bankDom: num(o.bankDom) >= 1 && num(o.bankDom) <= 28 ? Math.round(num(o.bankDom)) : 1,
-    themeMode: ['system', 'light', 'dark'].indexOf(o.themeMode) >= 0 ? o.themeMode : 'system',
+    themeMode: ['system', 'light', 'grey', 'dark'].indexOf(o.themeMode) >= 0 ? o.themeMode : 'system',
     accent: ACCENTS[o.accent] ? o.accent : 'blue',
     usdaKey: typeof o.usdaKey === 'string' ? o.usdaKey.trim().slice(0, 80) : '',
     set: 'set' in o ? !!o.set : !!o.goals
@@ -604,7 +638,7 @@ function settingsBody() {
   var x = S.settings;
   return { goals: x.goals, ngoals: x.ngoals, pinned: x.pinned, meals: x.meals, gymTypes: x.gymTypes, presets: x.presets, activePreset: x.activePreset,
     startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, margin: x.margin, set: x.set,
-    bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey };
+    bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey };
 }
 function blankDay(k) { return { date: k, entries: [], water: 0, weight: null, note: '', gym: { done: false, type: '' } }; }
 function day(k) { return S.days[k] || blankDay(k); }
@@ -934,6 +968,7 @@ function amountPicker(o) {
 
 /* ---------- shell ---------- */
 function go(tab, dir) {
+  if (tab !== S.tab) { S.setOpen = {}; S.vmOpen = false; S.presetOpen = false; S.nutOpen = false; S.importData = null; S.backupText = ''; }
   S.tab = tab; renderMain(); window.scrollTo(0, 0);
   if (dir) { var m = $('#main'); m.classList.remove('in-l', 'in-r'); void m.offsetWidth; m.classList.add(dir === 'l' ? 'in-l' : 'in-r'); }
 }
@@ -1015,6 +1050,7 @@ function gymCard(d, k) {
   if (gym.type && types.indexOf(gym.type) < 0) types.push(gym.type);
   var ok = writable();
   return h('section', { class: 'card gymrow', 'aria-label': 'Gym Session' },
+    badge('dumbbell', '--ok'),
     h('label', { class: 'check' },
       h('input', { type: 'checkbox', id: 'gym-done', checked: !!gym.done, disabled: !ok, onchange: function (e) {
         var dd = mut(k); dd.gym = { done: e.target.checked, type: (dd.gym && dd.gym.type) || '' }; touchDay(k); renderMain();
@@ -1035,17 +1071,17 @@ function weighCard(d, k) {
   if (has && sw) sub = signed(wShow(d.weight) - wShow(sw)) + ' ' + unit + ' since day 1';
   else if (!has) { var last = lastWeighBefore(k); sub = last ? 'Last: ' + g1(wShow(last.w)) + ' ' + unit + ' on ' + shortDate(last.k) : 'No Weigh-Ins Yet'; }
   return h('section', { class: 'card wcard', 'aria-label': 'Body Weight' },
-    h('div', null,
+    h('div', { class: 'ttl', style: 'align-items:flex-start' }, badge('scale', '--accent'), h('div', null,
       h('h3', null, 'Body Weight'),
       h('div', { class: 'wv num' + (has ? '' : ' none') }, has ? g1(wShow(d.weight)) + ' ' + unit : 'Not Weighed In'),
-      sub ? h('div', { class: 'sub num' }, sub) : null),
+      sub ? h('div', { class: 'sub num' }, sub) : null)),
     h('button', { class: 'btn ' + (has ? '' : 'primary'), type: 'button', onclick: function () { if (canWrite()) openWeigh(k); } }, has ? 'Update' : 'Weigh In'));
 }
 function waterCard(d, g, k) {
   var steps = S.settings.waterSteps, w = d.water || 0;
   function bump(n) { if (!canWrite()) return; var dd = mut(k); dd.water = Math.max(0, r2((dd.water || 0) + n)); touchDay(k, 400); renderMain(); }
   return h('section', { class: 'card' },
-    h('div', { class: 'cardhead' }, h('h3', null, 'Water'), h('span', { class: 'sub num' }, fmtN(w) + ' of ' + g.water + ' fl oz')),
+    h('div', { class: 'cardhead' }, ttl('drop', '--water', 'Water'), h('span', { class: 'sub num' }, fmtN(w) + ' of ' + g.water + ' fl oz')),
     h('div', { class: 'wbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.min(100, g.water ? w / g.water * 100 : 0) + '%' })),
     h('div', { class: 'wgrid', style: 'grid-template-columns:repeat(' + steps.length + ',minmax(0,1fr))' },
       steps.map(function (st) { return h('button', { class: 'btn primary', type: 'button', 'aria-label': 'Add ' + fmtN(st) + ' ounces', onclick: function () { bump(st); } }, '+ ' + fmtN(st) + ' oz'); }),
@@ -1055,6 +1091,7 @@ function mealSection(id, name, items) {
   var kc = totals(items).kcal, other = id === '__other';
   return h('section', { class: 'meal' },
     h('div', { class: 'meal-h' },
+      badge('foods', '--c', true),
       h('h3', null, name || 'Meal'),
       h('span', { class: 'kc num' }, items.length ? fmt(kc) + ' kcal' : ''),
       items.length ? h('button', { class: 'link', type: 'button', onclick: function () {
@@ -1094,7 +1131,7 @@ function nutrientsCard(t) {
 }
 function noteCard(d, k) {
   return h('section', { class: 'card' },
-    h('div', { class: 'cardhead' }, h('h3', null, 'Note')),
+    h('div', { class: 'cardhead' }, ttl('pencil', '--f', 'Note')),
     h('textarea', { class: 'in', id: 'note-in', 'aria-label': 'Note for the day', placeholder: 'How did today go? Hunger, energy, training.', disabled: !writable(), value: d.note || '',
       oninput: function (e) { var dd = mut(k); dd.note = e.target.value.slice(0, 2000); touchDay(k, 800); } }));
 }
@@ -1134,6 +1171,22 @@ function applyTheme() {
 /* ---------- calorie bank ---------- */
 var DOWS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function bankStart(k) {
+  var s0 = bankStartRaw(k), r = S.settings.bankResetAt;
+  if (r && r > s0 && r <= addDays(k, 1)) s0 = r;
+  return s0;
+}
+function resetBank() {
+  if (!canWrite()) return;
+  S.settings.bankResetAt = addDays(todayKey(), 1); saveSettings(0); renderMain(); toast('Bank reset. It starts fresh tomorrow.');
+}
+function confirmBtn(label, cls, fn) {
+  var armed = false, b = h('button', { class: cls, type: 'button', onclick: function () {
+    if (!armed) { armed = true; b.textContent = 'Tap Again to Confirm'; b.classList.add('danger'); setTimeout(function () { armed = false; b.textContent = label; b.classList.remove('danger'); }, 3500); return; }
+    fn();
+  } }, label);
+  return b;
+}
+function bankStartRaw(k) {
   var st = S.settings, f = st.bankFreq;
   if (f === 'never') return startKey();
   if (f === 'monthly') {
@@ -1151,8 +1204,8 @@ function bankStart(k) {
 function nextReset(k) {
   var st = S.settings, f = st.bankFreq;
   if (f === 'never') return null;
-  if (f === 'monthly') { var d = toDate(bankStart(k)); return keyOf(new Date(d.getFullYear(), d.getMonth() + 1, st.bankDom)); }
-  return addDays(bankStart(k), f === 'biweekly' ? 14 : 7);
+  if (f === 'monthly') { var d = toDate(bankStartRaw(k)); return keyOf(new Date(d.getFullYear(), d.getMonth() + 1, st.bankDom)); }
+  return addDays(bankStartRaw(k), f === 'biweekly' ? 14 : 7);
 }
 /* balance at the end of day k: target minus eaten, summed over logged days since the last reset */
 function bankAt(k) {
@@ -1164,10 +1217,10 @@ function bankAt(k) {
   return { bal: Math.round(sum), start: s0, days: days };
 }
 function bankCard(k) {
-  var b = bankAt(k), before = k === bankStart(k) ? 0 : bankAt(addDays(k, -1)).bal, isToday = k === todayKey(), nr = nextReset(k);
+  var b = bankAt(k), before = b.start >= k ? 0 : bankAt(addDays(k, -1)).bal, isToday = k === todayKey(), nr = nextReset(k);
   var left = dayGoals(k).kcal - totals(day(k).entries).kcal;
   return h('section', { class: 'card bank', 'aria-label': 'Calorie bank' },
-    h('div', { class: 'brow' }, h('h3', null, 'Calorie Bank'), h('span', { class: 'sub' }, S.settings.bankFreq === 'never' ? 'Since Day 1' : 'Since ' + shortDate(b.start) + (nr ? '  ·  Resets ' + shortDate(nr) : ''))),
+    h('div', { class: 'brow' }, ttl('wallet', '--c', 'Calorie Bank'), h('span', { class: 'sub' }, b.start > k ? 'Reset Today  ·  Starts Fresh Tomorrow' : S.settings.bankFreq === 'never' && !S.settings.bankResetAt ? 'Since Day 1' : 'Since ' + shortDate(b.start) + (nr ? '  ·  Resets ' + shortDate(nr) : ''))),
     h('div', { class: 'brow' },
       h('div', { class: 'bv num ' + (b.bal > 0 ? 'pos' : b.bal < 0 ? 'neg' : '') }, (b.bal > 0 ? '+' : b.bal < 0 ? '−' : '') + fmt(Math.abs(b.bal)) + ' kcal'),
       h('span', { class: 'sub num' }, isToday ? 'Left Today With Bank: ' + (left + before < 0 ? '−' : '') + fmt(Math.abs(left + before)) : '')));
@@ -1222,7 +1275,7 @@ function viewCalendar() {
       h('div', { class: 'calgrid' }, cells),
       h('p', { class: 'hint' }, 'Tap a day to open its log.')),
     h('section', { class: 'card' },
-      h('div', { class: 'cardhead' }, h('h3', null, 'This Month'), h('span', { class: 'sub' }, 'Met / Missed')),
+      h('div', { class: 'cardhead' }, ttl('bars', '--p', 'This Month'), h('span', { class: 'sub' }, 'Met / Missed')),
       items.length ? h('div', { class: 'calsum' }, items.map(function (it) {
         var c = counts[it];
         return [h('span', { class: 'sym lg ' + (c.met >= c.miss && c.met ? 'met' : c.miss ? 'miss' : 'none'), 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'nm' }, CAL[it].name),
@@ -1336,13 +1389,13 @@ function weightProgressCard(keys) {
     if (w) pts.push({ i: i, w: wShow(w) });
   });
   var goal = S.settings.goalWeight ? wShow(S.settings.goalWeight) : null;
-  if (!pts.length) return h('section', { class: 'card' }, h('div', { class: 'cardhead' }, h('h3', null, 'Weight Change')), h('p', { class: 'hint' }, 'No weigh-ins in this range. Tap Weigh in on Today.'));
+  if (!pts.length) return h('section', { class: 'card' }, h('div', { class: 'cardhead' }, ttl('scale', '--accent', 'Weight Change')), h('p', { class: 'hint' }, 'No weigh-ins in this range. Tap Weigh in on Today.'));
   var first = sw ? wShow(sw) : pts[0].w, last = pts[pts.length - 1].w, change = r1(last - first), rangeChange = r1(last - pts[0].w);
   var losing = goal !== null ? goal < first : change <= 0;
   var stats = [[sw ? 'Day 1' : 'Start', g1(first) + ' ' + unit, ''], ['Now', g1(last) + ' ' + unit, ''], [sw ? 'Since Day 1' : 'Change', signed(change) + ' ' + unit, change !== 0 && ((change < 0) === losing) ? 'down' : '']];
   if (goal !== null) stats.push(['To Target', g1(Math.abs(r1(last - goal))) + ' ' + unit, '']);
   return h('section', { class: 'card' },
-    h('div', { class: 'cardhead' }, h('h3', null, 'Weight Change'), h('span', { class: 'sub num' }, sw && S.range !== 'all' ? signed(rangeChange) + ' ' + unit + ' in This Range' : plural(pts.length, 'Weigh-In'))),
+    h('div', { class: 'cardhead' }, ttl('scale', '--accent', 'Weight Change'), h('span', { class: 'sub num' }, sw && S.range !== 'all' ? signed(rangeChange) + ' ' + unit + ' in This Range' : plural(pts.length, 'Weigh-In'))),
     h('div', { class: 'wstats' }, stats.map(function (st) { return h('div', { class: 'wstat' }, h('span', null, st[0]), h('b', { class: 'num ' + st[2] }, st[1])); })),
     weightChart(pts, keys, goal),
     goal === null || !sw ? h('p', { class: 'hint', style: 'margin-top:8px' }, (!sw ? 'Add your day 1 weight' : 'Set a target weight') + ' in Settings under Your journey.') : null);
@@ -1351,7 +1404,7 @@ function gymProgressCard(keys) {
   var done = keys.filter(function (k) { var g = day(k).gym; return g && g.done; }), counts = {};
   done.forEach(function (k) { var t = day(k).gym.type || 'No type'; counts[t] = (counts[t] || 0) + 1; });
   return h('section', { class: 'card' },
-    h('div', { class: 'cardhead' }, h('h3', null, 'Gym Sessions'), h('span', { class: 'sub num' }, done.length + ' in ' + plural(keys.length, 'day'))),
+    h('div', { class: 'cardhead' }, ttl('dumbbell', '--ok', 'Gym Sessions'), h('span', { class: 'sub num' }, done.length + ' in ' + plural(keys.length, 'day'))),
     done.length ? h('div', { class: 'chips' }, Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (t) {
       return h('span', { class: 'chip stat num' }, t, h('b', null, String(counts[t])));
     })) : h('p', { class: 'hint' }, 'No gym sessions checked off in this range.'));
@@ -1371,11 +1424,11 @@ function viewProgress() {
     })),
     weightProgressCard(keys),
     h('section', { class: 'card' },
-      h('div', { class: 'cardhead' }, h('h3', null, 'Calories'), h('span', { class: 'sub num' }, logged.length ? 'Avg ' + fmt(avg.kcal) + ' on ' + plural(logged.length, 'Logged Day') : 'Nothing Logged')),
+      h('div', { class: 'cardhead' }, ttl('flame', '--over', 'Calories'), h('span', { class: 'sub num' }, logged.length ? 'Avg ' + fmt(avg.kcal) + ' on ' + plural(logged.length, 'Logged Day') : 'Nothing Logged')),
       barChart(keys, g.kcal),
       h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--ink)' }), 'At or Under Target'), h('span', null, h('i', { style: 'background:var(--over)' }), 'Over Target'))),
     h('section', { class: 'card' },
-      h('div', { class: 'cardhead' }, h('h3', null, 'Average Macros'), h('span', { class: 'sub' }, 'Per Logged Day')),
+      h('div', { class: 'cardhead' }, ttl('bars', '--p', 'Average Macros'), h('span', { class: 'sub' }, 'Per Logged Day')),
       logged.length ? h('div', { class: 'nlist' }, barRow('Protein', 'var(--p)', r1(avg.p), g.p, 'g', false, true), barRow('Carbs', 'var(--c)', r1(avg.c), g.c, 'g', false, true), barRow('Fat', 'var(--f)', r1(avg.f), g.f, 'g', false, true)) : h('p', { class: 'hint' }, 'Log some food to see averages.'),
       waterAvg ? h('p', { class: 'hint num', style: 'margin-top:12px' }, 'Water averages ' + waterAvg + ' fl oz on days you tracked it.') : null),
     gymProgressCard(keys));
@@ -1398,10 +1451,12 @@ function listEditor(o) {
     })) : h('p', { class: 'hint' }, o.emptyText),
     h('div', { class: 'addrow' }, addIn, h('button', { class: 'btn', type: 'button', onclick: addIt }, o.addBtn || 'Add')));
 }
+var SEC_ICON = { targets: ['target', '--accent'], bank: ['wallet', '--c'], journey: ['flag', '--ok'], meals: ['foods', '--f'], gym: ['dumbbell', '--ok'], calendar: ['calendar', '--p'],
+  nutrients: ['pill', '--n'], food: ['search', '--c'], look: ['palette', '--f'], backup: ['cloud', '--water'] };
 function secBox(id, title) {
   var kids = Array.prototype.slice.call(arguments, 2);
   var det = h('details', { class: 'card setdet', open: !!S.setOpen[id], ontoggle: function () { S.setOpen[id] = det.open; } },
-    h('summary', null, h('h3', null, title), h('span', { class: 'chev' }, icon(ICONS.down))),
+    h('summary', null, h('div', { class: 'ttl' }, SEC_ICON[id] ? badge(SEC_ICON[id][0], SEC_ICON[id][1]) : null, h('h3', null, title)), h('span', { class: 'chev' }, icon(ICONS.down))),
     h('div', { class: 'setsec' }, kids));
   return det;
 }
@@ -1455,12 +1510,11 @@ function viewSettings() {
       return h('button', { class: 'chip', type: 'button', 'aria-pressed': st.activePreset === p.id ? 'true' : 'false', onclick: function () {
         if (!canWrite()) return; st.activePreset = p.id; st.set = true; applyGoals(p.goals); saveSettings(0); renderMain(); toast((p.name || 'Preset') + ' targets on');
       } }, p.name || 'Preset');
-    }),
-    h('button', { class: 'chip', type: 'button', 'aria-pressed': !st.activePreset ? 'true' : 'false', onclick: function () { if (!canWrite()) return; st.activePreset = null; saveSettings(0); renderMain(); } }, 'Custom'));
+    }));
   var macroFields = h('div', { class: 'row3' }, gfld('Protein g', 'p'), gfld('Carbs g', 'c'), gfld('Fat g', 'f'));
   var goalsSec = secBox('targets', 'Daily Targets',
     h('div', { class: 'fld' }, h('span', null, 'Target Preset'), presetChips),
-    h('p', { class: 'hint' }, ap ? 'Changes below also update your ' + (ap.name || 'preset') + ' preset.' : 'Custom targets. Save them as a preset under Manage presets.'),
+    h('p', { class: 'hint' }, ap ? 'Changes below also update your ' + (ap.name || 'preset') + ' preset.' : 'No preset selected. Save these targets as a preset under Manage Presets.'),
     gfld('Calories', 'kcal'),
     macroFields,
     sum,
@@ -1535,19 +1589,22 @@ function viewSettings() {
   var bankSec = secBox('bank', 'Calorie Bank',
     h('p', { class: 'hint' }, 'Unused calories add to the bank and extra calories come out of it. Pick how often it goes back to zero.'),
     h('div', { class: 'fld' }, h('span', null, 'Resets'),
-      h('div', { class: 'seg', role: 'group', 'aria-label': 'Bank resets' }, [['weekly', 'Weekly'], ['biweekly', 'Every 2 Wks'], ['monthly', 'Monthly'], ['never', 'Never']].map(function (f) {
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Bank resets' }, [['weekly', 'Weekly'], ['biweekly', 'Every 2 Weeks'], ['monthly', 'Monthly'], ['never', 'Never']].map(function (f) {
         return h('button', { type: 'button', 'aria-pressed': st.bankFreq === f[0] ? 'true' : 'false', onclick: function () { st.bankFreq = f[0]; saveSettings(0); renderMain(); } }, f[1]);
       }))),
     st.bankFreq === 'never' ? h('p', { class: 'hint' }, 'The bank keeps running from day 1.') :
       h('label', { class: 'fld' }, h('span', null, st.bankFreq === 'monthly' ? 'Reset on Day of the Month' : 'Reset Day'),
-        h('select', { class: 'sel', id: 'bank-day', onchange: function (e) { if (st.bankFreq === 'monthly') st.bankDom = num(e.target.value); else st.bankDow = num(e.target.value); saveSettings(0); renderMain(); } },
+        h('select', { class: 'sel fit', id: 'bank-day', onchange: function (e) { if (st.bankFreq === 'monthly') st.bankDom = num(e.target.value); else st.bankDow = num(e.target.value); saveSettings(0); renderMain(); } },
           st.bankFreq === 'monthly' ? Array.from({ length: 28 }, function (_, i) { return h('option', { value: String(i + 1), selected: st.bankDom === i + 1 }, String(i + 1)); })
             : DOWS.map(function (dn, i) { return h('option', { value: String(i), selected: st.bankDow === i }, dn); }))),
-    st.bankFreq !== 'never' ? h('p', { class: 'hint' }, 'Current period started ' + shortDate(bankStart(todayKey())) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null);
+    st.bankFreq !== 'never' ? h('p', { class: 'hint' }, (bankStart(todayKey()) > todayKey() ? 'Reset today, so the bank starts fresh tomorrow' : 'Current period started ' + shortDate(bankStart(todayKey()))) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null,
+    h('div', { class: 'fld' }, h('span', null, 'Reset Now'),
+      h('p', { class: 'hint' }, 'Sets the bank to zero. Today won\u2019t count, and it starts fresh tomorrow. Your logs aren\u2019t changed.'),
+      confirmBtn('Reset Bank Now', 'btn', resetBank)));
 
   var lookSec = secBox('look', 'Color Scheme',
     h('div', { class: 'fld' }, h('span', null, 'Appearance'),
-      h('div', { class: 'seg', role: 'group', 'aria-label': 'Appearance' }, [['system', 'Match Phone'], ['light', 'Light'], ['dark', 'Dark']].map(function (m) {
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Appearance' }, [['system', 'Match Phone'], ['light', 'Light'], ['grey', 'Grey'], ['dark', 'Dark']].map(function (m) {
         return h('button', { type: 'button', 'aria-pressed': st.themeMode === m[0] ? 'true' : 'false', onclick: function () { st.themeMode = m[0]; applyTheme(); saveSettings(0); renderMain(); } }, m[1]);
       }))),
     h('div', { class: 'fld' }, h('span', null, 'Accent Color: ' + (ACCENTS[st.accent] || ACCENTS.blue)[0]),
@@ -1641,7 +1698,8 @@ function viewSettings() {
     })(),
     h('p', { class: 'hint' }, 'To install on an iPhone: open this page in Safari, tap Share, then Add to Home Screen.'));
 
-  return h('div', { class: 'stack' }, h('div', { class: 'pagehead' }, h('h2', null, 'Settings')), goalsSec, bankSec, journeySec, mealsSec, gymSec, calSec, nutSec, foodSec, lookSec, backupSec);
+  return h('div', { class: 'stack' }, h('div', { class: 'pagehead' }, h('h2', null, 'Settings')), goalsSec, bankSec, journeySec, mealsSec, gymSec, calSec, nutSec, foodSec, lookSec, backupSec,
+    h('p', { class: 'ver' }, badge('foods', '--accent', true), 'Macro Log', h('b', null, 'Version ' + APP_VERSION)));
 }
 
 function copyMyData() {
@@ -1964,8 +2022,8 @@ function openEdit(id) {
   renderSheet();
 }
 function openFoodEditor(fid) {
-  A = baseA({ view: 'food', mode: 'food', tab: 'manual', foodId: fid, draft: fid && S.foods[fid] ? draftFrom(S.foods[fid]) : blankDraft() });
-  renderSheet();
+  A = baseA({ view: 'food', mode: 'food', tab: fid ? 'manual' : 'search', foodId: fid, draft: fid && S.foods[fid] ? draftFrom(S.foods[fid]) : blankDraft() });
+  renderSheet(!fid);
 }
 function openMealEditor(mid, seedItems, seedName) {
   var m = mid ? S.meals[mid] : null;
@@ -2530,7 +2588,7 @@ function savedView() {
     holder);
 }
 function sheetTabs() {
-  var tabs = [['search', 'Search'], ['photo', 'Photo'], ['saved', 'Saved'], ['manual', 'Manual']];
+  var tabs = A.view === 'food' ? [['search', 'Search'], ['photo', 'Photo'], ['manual', 'Manual']] : [['search', 'Search'], ['photo', 'Photo'], ['saved', 'Saved'], ['manual', 'Manual']];
   return h('div', { class: 'seg', role: 'group', 'aria-label': 'How to add' }, tabs.map(function (t) {
     return h('button', { type: 'button', 'aria-pressed': A.tab === t[0] ? 'true' : 'false', onclick: function () {
       stopScan(); A.tab = t[0]; A.err = ''; A.fromPick = false; A.note = '';
@@ -2549,12 +2607,12 @@ function renderSheet(focusSearch) {
   else if (A.view === 'weigh') { body = weighView(); title = 'Weigh In'; }
   else if (A.view === 'share') { body = shareView(); title = A.kind === 'm' ? 'Share Meal' : 'Share Food'; }
   else if (A.view === 'receive') { body = receiveView(); title = 'Add Shared'; }
-  else if (A.view === 'food') { body = formView(); title = A.foodId ? 'Edit Food' : 'New Food'; }
+  else if (A.view === 'food') { body = A.foodId || A.fromPick || A.tab === 'manual' ? formView() : A.tab === 'photo' ? photoView() : searchView(); title = A.foodId ? 'Edit Food' : 'New Food'; }
   else {
     title = A.editId ? 'Edit Entry' : 'Add Food';
     body = A.editId || A.fromSaved ? logView() : A.tab === 'manual' || A.fromPick ? formView() : A.tab === 'search' ? searchView() : A.tab === 'photo' ? photoView() : savedView();
   }
-  var showTabs = A.view === 'add' && !A.editId && !A.fromPick && !(A.fromSaved && A.tab === 'manual');
+  var showTabs = (A.view === 'add' && !A.editId && !A.fromPick && !(A.fromSaved && A.tab === 'manual')) || (A.view === 'food' && !A.foodId && !A.fromPick);
   var sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: function (e) { e.stopPropagation(); } },
     h('div', { class: 'sheet-h' }, h('h2', null, title), h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Close', onclick: closeSheet }, icon(ICONS.close))),
     showTabs ? sheetTabs() : null,
