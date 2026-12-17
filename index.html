@@ -617,7 +617,7 @@ var ICONS = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0';
+var APP_VERSION = '2.0.1';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -1753,6 +1753,15 @@ function parseHealth(text) {
   return o;
 }
 var healthBusy = false, healthAt = 0;
+/* what the last check found, in plain words, so a broken Shortcut step is easy to spot */
+function healthStatus(st) {
+  var tk = todayKey();
+  if (!st.files) return ['bad', 'GitHub hasn\u2019t received anything from the Shortcut yet. The Shortcut\u2019s Get Contents of URL step isn\u2019t saving. Check its address, Method (PATCH), both headers and the Request Body.'];
+  if (st.bad && st.badDay === tk) return ['bad', 'Today\u2019s file reached GitHub but has no numbers Macro Log can read. It says: \u201c' + st.bad + '\u201d. The capital words in the Text step probably still need swapping for variables.'];
+  if (st.today) return ['ok', 'Today from Apple Health: ' + (st.today.steps !== undefined ? fmt(st.today.steps) + ' steps' : 'no steps') + (st.today.active !== undefined ? ', ' + fmt(st.today.active) + ' active kcal' : '') + '.'];
+  if (st.unnamed) return ['bad', 'A file reached GitHub but its name doesn\u2019t include the date as yyyy-MM-dd. Check the Format Date step: Date Format should be Custom with yyyy-MM-dd. The file is named \u201c' + st.unnamed + '\u201d.'];
+  return ['bad', 'Nothing for today yet. The newest numbers on GitHub are from ' + (st.latest ? shortDate(st.latest) : 'an earlier day') + ', so today\u2019s run didn\u2019t save. Run the Shortcut again and watch for an error.'];
+}
 function pullHealth(force, loud) {
   var cfg = healthCfg(), tok = gistCfg().token;
   if (!cfg.id || !tok || healthBusy) return Promise.resolve(false);
@@ -1760,25 +1769,31 @@ function pullHealth(force, loud) {
   if (!force && Date.now() - healthAt < 20000) return Promise.resolve(false);
   healthBusy = true; healthAt = Date.now();
   return ghFetch(tok, '/gists/' + cfg.id).then(function (g) {
-    var files = g.files || {}, changed = 0, old = {}, cut = addDays(todayKey(), -21), when = Date.parse(g.updated_at) || Date.now();
+    var files = g.files || {}, changed = 0, old = {}, cut = addDays(todayKey(), -21), when = Date.parse(g.updated_at) || Date.now(), tk = todayKey();
+    var st = { files: 0, today: null, bad: '', badDay: '', unnamed: '', latest: '' };
     Object.keys(files).forEach(function (name) {
-      var m = name.match(/^health-(\d{4}-\d{2}-\d{2})\.txt$/);
-      if (!m) return;
-      if (m[1] < cut) { old[name] = null; return; }
-      var o = parseHealth(files[name].content), k = o.date || m[1];
-      if (o.steps === undefined && o.active === undefined && o.resting === undefined) return;
+      if (name === HEALTH_MARK) return;
+      st.files++;
+      var content = String(files[name].content || ''), o = parseHealth(content);
+      var nm = name.match(/(\d{4}-\d{2}-\d{2})/), k = o.date || (nm && nm[1]);
+      if (!k) { st.unnamed = name.slice(0, 60); return; }
+      if (k < cut) { old[name] = null; return; }
+      if (o.steps === undefined && o.active === undefined && o.resting === undefined) { if (!st.badDay || k >= st.badDay) { st.bad = content.slice(0, 90); st.badDay = k; } return; }
+      if (!st.latest || k > st.latest) st.latest = k;
+      if (k === tk) st.today = o;
       var dd = mut(k), prev = dd.act || {};
       if (prev.lock) return;
       var next = Object.assign({}, prev, { src: 'health', at: when });
       ['steps', 'active', 'resting'].forEach(function (x) { if (o[x] !== undefined) next[x] = o[x]; });
       if (prev.steps !== next.steps || prev.active !== next.active || prev.resting !== next.resting || prev.src !== 'health') { dd.act = next; touch('d-' + k); changed++; }
     });
-    cfg = healthCfg(); cfg.last = Date.now(); cfg.err = ''; writeLS(HEALTH_KEY, cfg);
+    var msg = healthStatus(st);
+    cfg = healthCfg(); cfg.last = Date.now(); cfg.err = ''; cfg.msg = msg; writeLS(HEALTH_KEY, cfg);
     if (Object.keys(old).length) ghFetch(tok, '/gists/' + cfg.id, { method: 'PATCH', body: { files: old } }).catch(function () {});
     healthBusy = false;
-    if (loud) toast(changed ? 'Apple Health numbers updated' : 'No new Apple Health numbers yet');
+    if (loud) toast(msg[0] === 'ok' ? (changed ? 'Updated. ' : 'Up to date. ') + msg[1] : msg[1]);
     if (!A && (S.tab === 'energy' || S.tab === 'settings')) softRender();
-    return changed > 0;
+    return !!st.today;
   }, function (e) {
     healthBusy = false;
     cfg = healthCfg(); cfg.err = e && e.status === 404 ? 'The Apple Health file is gone from GitHub. Turn sync off and set it up again.' : ghErr(e); writeLS(HEALTH_KEY, cfg);
@@ -1809,7 +1824,8 @@ function afterReturn() {
   if (!healthCfg().id) return;
   if (S.syncWait && Date.now() - S.syncWait < 10 * 60000) {
     S.syncWait = 0;
-    pullHealth(true, true).then(function (ch) { if (!ch) setTimeout(function () { pullHealth(true, false); }, 5000); });
+    /* give the Shortcut a moment to finish saving, then check, and once more if today isn't there yet */
+    setTimeout(function () { pullHealth(true, false).then(function (ok) { if (ok) pullHealth(true, true); else setTimeout(function () { pullHealth(true, true); }, 4000); }); }, 1500);
   } else pullHealth(false);
 }
 function syncButton(cls) {
@@ -1862,7 +1878,7 @@ function viewEnergy() {
     h('div', { class: 'btnrow' },
       linked && isToday ? syncButton('primary') : null,
       h('button', { class: 'btn' + (linked && isToday ? '' : ' primary'), type: 'button', onclick: function () { if (canWrite()) openActivity(k); } }, 'Enter by Hand')),
-    linked ? (cfg.err ? h('p', { class: 'err', style: 'margin-top:8px' }, cfg.err) : null)
+    linked ? (cfg.err ? h('p', { class: 'err', style: 'margin-top:8px' }, cfg.err) : cfg.msg && cfg.msg[0] !== 'ok' && isToday ? h('p', { class: 'err', style: 'margin-top:8px' }, cfg.msg[1]) : null)
       : hint('energy', 'Type steps in by hand, or set up Apple Health sync in Settings under Energy and Apple Health so steps come in on their own.', 'margin-top:8px'));
 
   var keys = []; for (var i = 6; i >= 0; i--) keys.push(addDays(todayKey(), -i));
@@ -1941,6 +1957,7 @@ function energySettings() {
         h('p', { class: 'sub' }, 'iPhone locks Health data while the phone is locked, so a timed run can fail then. Pick times you\u2019re usually on your phone, or tap Sync Steps on the Energy tab.')));
     health = [
       h('p', { class: 'note' }, cfg.last ? 'On. Last checked ' + whenText(cfg.last) + '.' : 'On. Build the Shortcut below, run it once, then check for numbers.'),
+      cfg.msg && !cfg.err ? h('p', { class: cfg.msg[0] === 'ok' ? 'note' : 'err' }, cfg.msg[1]) : null,
       cfg.err ? h('p', { class: 'err' }, cfg.err) : null,
       h('div', { class: 'btnrow' },
         syncButton('primary'),
