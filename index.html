@@ -617,7 +617,7 @@ var ICONS = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0.1';
+var APP_VERSION = '2.0.2';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -1940,14 +1940,15 @@ function energySettings() {
       h('div', { class: 'inner' },
         h('ol', { class: 'steps' },
           h('li', null, 'Open the Shortcuts app, tap +, and name the shortcut exactly ', h('b', null, st.shortcutName), '.'),
-          h('li', null, 'Add ', h('b', null, 'Find Health Samples'), '. Set the type to ', h('b', null, 'Steps'), ', tap Add Filter, and set it to ', h('b', null, 'Start Date is Today'), '.'),
-          h('li', null, 'Add ', h('b', null, 'Calculate Statistics'), ' and pick ', h('b', null, 'Sum'), '. Then add ', h('b', null, 'Set Variable'), ' and name it ', h('b', null, 'Steps'), '.'),
-          h('li', null, 'Do steps 2 and 3 again for ', h('b', null, 'Active Energy'), ' (variable ', h('b', null, 'Active'), ') and ', h('b', null, 'Resting Energy'), ' (variable ', h('b', null, 'Resting'), '). These matter most with an Apple Watch. To send only steps, skip them and delete those words in step 5.'),
-          h('li', null, 'Add ', h('b', null, 'Format Date'), '. Set it to Current Date, Date Format ', h('b', null, 'Custom'), ', and type ', h('code', null, 'yyyy-MM-dd'), '.'),
+          h('li', null, 'Add ', h('b', null, 'Find Health Samples'), '. Set the type to ', h('b', null, 'Steps'), ', tap Add Filter, and set it to ', h('b', null, 'Start Date is Today'), '. Tap the arrow to show more and set ', h('b', null, 'Group By'), ' to ', h('b', null, 'Day'), ' so it gives one total.'),
+          h('li', null, 'Add ', h('b', null, 'Set Variable'), ', name it ', h('b', null, 'Steps'), ', and set its input to the ', h('b', null, 'Health Samples'), ' from the action above.'),
+          h('li', null, 'Do steps 2 and 3 again for ', h('b', null, 'Active Energy'), ' (variable ', h('b', null, 'Active'), ') and ', h('b', null, 'Resting Energy'), ' (variable ', h('b', null, 'Resting'), '). These matter most with an Apple Watch. To send only steps, skip them and delete those words in step 6.'),
+          h('li', null, 'Add ', h('b', null, 'Format Date'), '. Tap the date and pick ', h('b', null, 'Current Date'), ', set Date Format to ', h('b', null, 'Custom'), ', and type ', h('code', null, 'yyyy-MM-dd'), '.'),
           h('li', null, 'Add ', h('b', null, 'Text'), '. Tap Copy Request Text below and paste it in. Then swap each capital word for its variable: both ', h('b', null, 'DATE'), 's for Formatted Date, and ', h('b', null, 'STEPS'), ', ', h('b', null, 'ACTIVE'), ' and ', h('b', null, 'RESTING'), ' for your variables. Select the word, delete it, and pick the variable from the bar above the keyboard.'),
           h('li', null, 'Add ', h('b', null, 'Get Contents of URL'), '. Paste the address from Copy GitHub Address. Tap the arrow to show more and set Method to ', h('b', null, 'PATCH'), '.'),
           h('li', null, 'Under Headers, add ', h('b', null, 'Authorization'), ' with the value from Copy Token Header, and ', h('b', null, 'Content-Type'), ' with ', h('code', null, 'application/json'), '. Set Request Body to ', h('b', null, 'File'), ' and pick the Text from step 6.'),
-          h('li', null, 'Tap the play button. Allow access to Health and to api.github.com when asked. Then come back and tap Check for New Numbers.')),
+          h('li', null, 'Tap the play button. Allow access to Health and to api.github.com when asked. Then come back and tap Check for New Numbers.'),
+          h('li', null, 'Not working? Add ', h('b', null, 'Show'), ' at the end with the Text from step 6 and run it. It should be one line with one number after each = sign. Delete the Show action once it works.')),
         h('div', { class: 'btnrow' },
           h('button', { class: 'btn small', type: 'button', onclick: function () { copyText(REQ_TEXT, 'Request text copied'); } }, 'Copy Request Text'),
           h('button', { class: 'btn small', type: 'button', onclick: function () { copyText('https://api.github.com/gists/' + cfg.id, 'GitHub address copied'); } }, 'Copy GitHub Address'),
