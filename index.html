@@ -523,7 +523,7 @@ var ACCENTS = {
 var THEMES = [['system', 'Match Phone', '', '', ''], ['light', 'Light', '#F1F4F0', '#FFFFFF', '#131816'], ['sand', 'Sand', '#F4EEE3', '#FFFCF6', '#2A231A'], ['sky', 'Sky', '#EAF1FA', '#FFFFFF', '#121A26'],
   ['grey', 'Grey', '#2C3130', '#373D3B', '#EEF1EF'], ['navy', 'Navy', '#0E1626', '#16213A', '#EAF0FA'], ['dark', 'Dark', '#0F1311', '#171C19', '#EDF1ED'], ['midnight', 'Midnight', '#000000', '#0E0F0F', '#F2F4F3']];
 var TABS = ['settings', 'calendar', 'today', 'foods', 'progress'];
-var CAL_ITEMS = [['kcal', 'K', 'Calories'], ['p', 'P', 'Protein'], ['c', 'C', 'Carbs'], ['f', 'F', 'Fat'], ['water', 'W', 'Water'], ['gym', 'G', 'Gym Session'], ['weigh', 'S', 'Weigh-In (Scale)']];
+var CAL_ITEMS = [['kcal', 'K', 'Calories'], ['p', 'P', 'Protein'], ['c', 'C', 'Carbs'], ['f', 'F', 'Fat'], ['water', 'W', 'Water'], ['steps', 'T', 'Steps'], ['gym', 'G', 'Gym Session'], ['weigh', 'S', 'Weigh-In (Scale)']];
 var CAL = {}; CAL_ITEMS.forEach(function (c) { CAL[c[0]] = { sym: c[1], name: c[2] }; });
 /* small filled icons for the calendar, drawn on a 16 x 16 grid */
 var SYM_SHAPES = {
@@ -533,6 +533,7 @@ var SYM_SHAPES = {
   f: [['path', { 'fill-rule': 'evenodd', d: 'M8 .8c2.4 0 3.4 2.4 4 4.6.5 1.6 2.4 3 2.4 5.6 0 2.7-2.8 4.4-6.4 4.4s-6.4-1.7-6.4-4.4c0-2.6 1.9-4 2.4-5.6C4.6 3.2 5.6.8 8 .8zM8 7.9a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6z' }], ['circle', { cx: 8, cy: 10.7, r: 1.9 }]],
   water: [['path', { d: 'M2.6 1.5h10.8l-1.5 13H4.1z', opacity: '0.45' }], ['path', { d: 'M3.7 6.5h8.6l-.95 8H4.65z' }]],
   gym: [['rect', { x: 4.5, y: 7, width: 7, height: 2, rx: 0.5 }], ['rect', { x: 2.4, y: 3.5, width: 2.6, height: 9, rx: 0.8 }], ['rect', { x: 11, y: 3.5, width: 2.6, height: 9, rx: 0.8 }], ['rect', { x: 0.6, y: 5.5, width: 2.2, height: 5, rx: 0.6 }], ['rect', { x: 13.2, y: 5.5, width: 2.2, height: 5, rx: 0.6 }]],
+  steps: [['path', { d: 'M5 .8c1.5 0 2.2 1.7 2.2 3.8S6.4 8.6 5 8.6 2.8 6.9 2.8 4.6 3.5.8 5 .8z' }], ['path', { d: 'M3 9.8h4l-.3 1.9a1.7 1.7 0 0 1-3.4 0z' }], ['path', { d: 'M11 3.8c1.5 0 2.2 1.7 2.2 3.8s-.8 4-2.2 4-2.2-1.7-2.2-4 .7-3.8 2.2-3.8z' }], ['path', { d: 'M9 12.8h4l-.3 1.6a1.7 1.7 0 0 1-3.4 0z' }]],
   weigh: [['path', { 'fill-rule': 'evenodd', d: 'M3.5 1.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM5 4.2h6v3.2H5z' }]]
 };
 function symIcon(key) {
@@ -548,14 +549,14 @@ function defaultPresets() {
 }
 function defaultSettings() {
   return {
-    goals: { kcal: 2200, p: 160, c: 220, f: 70, water: 64 },
+    goals: { kcal: 2200, p: 160, c: 220, f: 70, water: 64, steps: 8000 },
     ngoals: {},
     pinned: ['fiber', 'sugar', 'satfat', 'sodium', 'potassium', 'calcium', 'iron', 'vitd'],
     meals: [{ id: 'breakfast', name: 'Breakfast' }, { id: 'lunch', name: 'Lunch' }, { id: 'dinner', name: 'Dinner' }, { id: 'snack', name: 'Snacks' }],
     gymTypes: ['Push', 'Pull', 'Legs', 'Upper Body', 'Lower Body', 'Full Body', 'Cardio'],
     presets: defaultPresets(), activePreset: null,
     startDate: null, startWeight: null, goalWeight: null, wUnit: 'lb',
-    waterSteps: [8], calItems: ['kcal', 'p', 'c', 'f', 'water', 'gym'], margin: 10, set: false,
+    waterSteps: [8], calItems: ['kcal', 'p', 'c', 'f', 'water', 'steps', 'gym'], margin: 10, set: false,
     bankFreq: 'weekly', bankDow: 1, bankDom: 1, themeMode: 'system', accent: 'blue',
     netCarbs: false, weekStart: 0, helpAll: true, helpOff: {},
     sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health'
@@ -619,7 +620,7 @@ var ICONS = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0.3';
+var APP_VERSION = '2.0.4';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -724,7 +725,12 @@ function normSettings(o) {
     goalWeight: num(o.goalWeight) > 0 ? num(o.goalWeight) : null,
     wUnit: o.wUnit === 'kg' ? 'kg' : 'lb',
     waterSteps: steps.length ? steps : d.waterSteps,
-    calItems: Array.isArray(o.calItems) ? o.calItems.filter(function (k) { return CAL[k]; }) : d.calItems,
+    calItems: Array.isArray(o.calItems) ? (function () {
+      var ci = o.calItems.filter(function (k) { return CAL[k]; });
+      if (!o.stepsAdded && ci.indexOf('steps') < 0) ci = CAL_ITEMS.map(function (x) { return x[0]; }).filter(function (k) { return k === 'steps' || ci.indexOf(k) >= 0; });
+      return ci;
+    })() : d.calItems,
+    stepsAdded: true,
     margin: num(o.margin) >= 1 && num(o.margin) <= 50 ? num(o.margin) : 10,
     bankResetAt: typeof o.bankResetAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.bankResetAt) ? o.bankResetAt : null,
     bankFreq: ['weekly', 'biweekly', 'monthly', 'never'].indexOf(o.bankFreq) >= 0 ? o.bankFreq : 'weekly',
@@ -751,7 +757,7 @@ function normSettings(o) {
 function settingsBody() {
   var x = S.settings;
   return { goals: x.goals, ngoals: x.ngoals, pinned: x.pinned, meals: x.meals, gymTypes: x.gymTypes, presets: x.presets, activePreset: x.activePreset,
-    startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, margin: x.margin, set: x.set,
+    startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, stepsAdded: true, margin: x.margin, set: x.set,
     bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey,
     netCarbs: x.netCarbs, weekStart: x.weekStart, helpAll: x.helpAll, helpOff: x.helpOff, sex: x.sex, birthYear: x.birthYear, heightCm: x.heightCm,
     useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
@@ -761,7 +767,7 @@ function day(k) { return S.days[k] || blankDay(k); }
 function mut(k) { if (!S.days[k]) S.days[k] = blankDay(k); return S.days[k]; }
 function touchDay(k, delay) {
   var d = mut(k), g = S.settings.goals;
-  if (k === todayKey() || !d.goals) d.goals = { kcal: g.kcal, p: g.p, c: g.c, f: g.f, water: g.water };
+  if (k === todayKey() || !d.goals) d.goals = { kcal: g.kcal, p: g.p, c: g.c, f: g.f, water: g.water, steps: g.steps };
   touch('d-' + k, delay);
 }
 function dayGoals(k) { var d = S.days[k]; return k === todayKey() || !d || !d.goals ? S.settings.goals : Object.assign({}, S.settings.goals, d.goals); }
@@ -1406,6 +1412,7 @@ function calStatus(item, k) {
   if (item === 'gym') return d.gym && d.gym.done ? 'met' : 'none';
   if (item === 'weigh') return d.weight ? 'met' : 'none';
   if (item === 'water') return !d.water ? 'none' : d.water >= g.water ? 'met' : 'miss';
+  if (item === 'steps') { var st0 = d.act && d.act.steps || 0; return !st0 || !g.steps ? 'none' : st0 >= g.steps ? 'met' : k === todayKey() ? 'none' : 'miss'; }
   if (!(d.entries || []).length) return 'none';
   if (item === 'kcal') return k === todayKey() ? 'none' : bankAt(k).bal < 0 ? 'miss' : 'met';
   var t = totals(d.entries), v = item === 'c' ? carbsOf(t) : t[item], goal = g[item];
@@ -1421,6 +1428,7 @@ function calValue(item, k) {
   if (item === 'c') return has ? g1(carbsOf(t)) + ' g' : '';
   if (item === 'f') return has ? g1(t.f) + ' g' : '';
   if (item === 'water') return d.water ? fmtN(d.water) + ' oz' : '';
+  if (item === 'steps') return d.act && d.act.steps > 0 ? fmt(d.act.steps) : '';
   if (item === 'gym') return d.gym && d.gym.done ? (d.gym.type || 'Done') : '';
   if (item === 'weigh') return d.weight ? g1(wShow(d.weight)) + ' ' + S.settings.wUnit : '';
   return '';
@@ -1440,7 +1448,7 @@ function calSummary(counts, title) {
       h('span', null, h('i', { style: 'background:var(--ok)' }), 'Target Met'),
       h('span', null, h('i', { style: 'background:var(--over)' }), 'Missed'),
       h('span', null, h('i', { style: 'background:var(--fill);outline:1px solid var(--hair)' }), 'Not Tracked')),
-    hint('calrules', 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. ' + carbName() + ' and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water counts when you hit the target.', 'margin-top:8px'));
+    hint('calrules', 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. ' + carbName() + ' and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water and steps count when you hit the target. Today\u2019s steps stay grey until you reach the goal.', 'margin-top:8px'));
 }
 function viewCalendar() {
   var tk = todayKey(), items = S.settings.calItems, week = S.calView === 'week';
@@ -1885,6 +1893,9 @@ function viewEnergy() {
       h('div', { class: 'wstat' }, h('span', null, 'Steps'), h('b', { class: 'num' }, act.steps > 0 ? fmt(act.steps) : '\u2014')),
       h('div', { class: 'wstat' }, h('span', null, 'Active kcal'), h('b', { class: 'num' }, act.active > 0 ? fmt(act.active) : '\u2014')),
       h('div', { class: 'wstat' }, h('span', null, 'Other kcal'), h('b', { class: 'num' }, act.extra > 0 ? fmt(act.extra) : '\u2014'))),
+    g.steps ? h('div', { style: 'margin-top:12px' },
+      h('div', { class: 'sub num', style: 'display:flex;justify-content:space-between' }, h('span', null, 'Step Goal'), h('span', null, fmt(act.steps || 0) + ' / ' + fmt(g.steps) + ((act.steps || 0) >= g.steps ? '  \u2713' : ''))),
+      h('div', { class: 'wbar', style: 'margin-top:6px', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.min(100, (act.steps || 0) / g.steps * 100) + '%;background:var(--ok)' }))) : null,
     h('div', { class: 'btnrow' },
       linked && isToday ? syncButton('primary') : null,
       h('button', { class: 'btn' + (linked && isToday ? '' : ' primary'), type: 'button', onclick: function () { if (canWrite()) openActivity(k); } }, 'Enter by Hand')),
@@ -2053,10 +2064,10 @@ function viewSettings() {
       var raw = e.target.value;
       if (raw === '') return;
       var v = Math.max(0, Math.round(num(raw)));
-      if ((key === 'kcal' || key === 'water') && !(v > 0)) return;
+      if ((key === 'kcal' || key === 'water' || key === 'steps') && !(v > 0)) return;
       g[key] = v;
       if (key === 'p' || key === 'c' || key === 'f') { MORDER = MORDER.filter(function (x) { return x !== key; }).concat(key); }
-      if (key !== 'water') rebalance();
+      if (key !== 'water' && key !== 'steps') rebalance();
       st.set = true; syncPreset(); saveSettings(700); upd();
     } });
     inputs[key] = inp;
@@ -2102,6 +2113,7 @@ function viewSettings() {
       return det;
     })(),
     gfld('Water Target, fl oz', 'water'),
+    gfld('Daily Step Goal', 'steps'),
     h('label', { class: 'fld' }, h('span', null, 'Water Quick-Add Amounts, fl oz (Up to 3, Separated by Commas)'),
       h('input', { type: 'text', id: 'water-steps', autocomplete: 'off', value: st.waterSteps.join(', '), placeholder: 'e.g. 1, 8, 16',
         oninput: function (e) { var v = e.target.value.split(/[,\s]+/).map(num).filter(function (x) { return x > 0; }).slice(0, 3).sort(function (a, b) { return a - b; }); if (v.length) { st.waterSteps = v; saveSettings(700); } } })),
