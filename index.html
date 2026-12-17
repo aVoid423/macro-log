@@ -309,6 +309,8 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; }
 .seg button { min-height: 40px; border: 0; background: var(--surface); font-weight: 800; padding: 4px; line-height: 1.15; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button.segic { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.seg button.segic .ic { width: 18px; height: 18px; stroke-width: 2; }
 .chart { width: 100%; height: auto; display: block; }
 .chart text { fill: var(--muted); font-family: var(--font); font-size: 10px; font-weight: 600; }
 .chart .axis { stroke: var(--ink); stroke-width: 1.5; }
@@ -422,7 +424,7 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .codebox { display: block; padding: 8px 10px; white-space: pre-wrap; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 2px solid var(--accent);
   padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
-.tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; }
+.tabs { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 .tab { background: none; border: 0; border-radius: 10px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 2px; }
 .tab[aria-current="page"] { color: var(--accent); background: var(--fill); }
 .tab.main { color: var(--ink); font-weight: 900; font-size: 12px; justify-content: flex-end; padding-bottom: 2px; }
@@ -520,7 +522,7 @@ var ACCENTS = {
 /* appearance themes: [id, name, background, card, ink] (the last three only draw the picker tiles) */
 var THEMES = [['system', 'Match Phone', '', '', ''], ['light', 'Light', '#F1F4F0', '#FFFFFF', '#131816'], ['sand', 'Sand', '#F4EEE3', '#FFFCF6', '#2A231A'], ['sky', 'Sky', '#EAF1FA', '#FFFFFF', '#121A26'],
   ['grey', 'Grey', '#2C3130', '#373D3B', '#EEF1EF'], ['navy', 'Navy', '#0E1626', '#16213A', '#EAF0FA'], ['dark', 'Dark', '#0F1311', '#171C19', '#EDF1ED'], ['midnight', 'Midnight', '#000000', '#0E0F0F', '#F2F4F3']];
-var TABS = ['settings', 'calendar', 'today', 'foods', 'energy', 'progress'];
+var TABS = ['settings', 'calendar', 'today', 'foods', 'progress'];
 var CAL_ITEMS = [['kcal', 'K', 'Calories'], ['p', 'P', 'Protein'], ['c', 'C', 'Carbs'], ['f', 'F', 'Fat'], ['water', 'W', 'Water'], ['gym', 'G', 'Gym Session'], ['weigh', 'S', 'Weigh-In (Scale)']];
 var CAL = {}; CAL_ITEMS.forEach(function (c) { CAL[c[0]] = { sym: c[1], name: c[2] }; });
 /* small filled icons for the calendar, drawn on a 16 x 16 grid */
@@ -617,7 +619,7 @@ var ICONS = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0.2';
+var APP_VERSION = '2.0.3';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -692,7 +694,7 @@ function amountText(x) {
 
 /* ---------- state ---------- */
 var S = {
-  tab: 'today', date: todayKey(), range: 7, calView: 'month', calWeek: null, energyRange: 7, lib: 'foods', foodFilter: '', tag: null, calMonth: todayKey().slice(0, 7),
+  tab: 'today', date: todayKey(), range: 7, calView: 'month', calWeek: null, todayView: 'log', energyRange: 7, lib: 'foods', foodFilter: '', tag: null, calMonth: todayKey().slice(0, 7),
   settings: normSettings(null), days: {}, foods: {}, meals: {},
   store: 'loading', ready: false, mirror: false, slow: false, netErr: false, readonly: false,
   deferred: false, setOpen: {}, nutOpen: false, presetOpen: false, vmOpen: true, migrated: false, factMode: 'eaten', mealOpen: {}
@@ -917,7 +919,7 @@ function migrateFoods(list) {
 }
 var lastToday = todayKey();
 function init() {
-  try { S.factMode = localStorage.getItem('macro-log-facts') === 'left' ? 'left' : 'eaten'; S.calView = localStorage.getItem('macro-log-calview') === 'week' ? 'week' : 'month'; } catch (e) {}
+  try { S.factMode = localStorage.getItem('macro-log-facts') === 'left' ? 'left' : 'eaten'; S.calView = localStorage.getItem('macro-log-calview') === 'week' ? 'week' : 'month'; S.todayView = localStorage.getItem('macro-log-todayview') === 'energy' ? 'energy' : 'log'; } catch (e) {}
   loadMirror();
   S.store = 'local'; S.ready = true; pending = {};
   renderMain();
@@ -1107,15 +1109,15 @@ function renderMain() {
     h('div', { class: 'status', id: 'status' }, h('i'), h('span', { id: 'status-t' })),
     h('div', { class: 'status', id: 'net' }, h('i'), h('span', { id: 'net-t' }))));
   var main = $('#main'); main.textContent = '';
-  var views = { today: viewToday, calendar: viewCalendar, foods: viewFoods, energy: viewEnergy, progress: viewProgress, settings: viewSettings };
+  var views = { today: viewToday, calendar: viewCalendar, foods: viewFoods, progress: viewProgress, settings: viewSettings };
   main.append(views[S.tab]());
   var tabs = $('#tabs'); tabs.textContent = '';
-  tabs.append(h('div', { class: 'tabs' }, [['settings', 'Settings'], ['calendar', 'Calendar'], ['today', 'Today'], ['foods', 'Foods'], ['energy', 'Energy'], ['progress', 'Progress']].map(function (t) {
+  tabs.append(h('div', { class: 'tabs' }, [['settings', 'Settings'], ['calendar', 'Calendar'], ['today', 'Today'], ['foods', 'Foods'], ['progress', 'Progress']].map(function (t) {
     var main = t[0] === 'today';
     return h('button', { class: 'tab' + (main ? ' main' : ''), type: 'button', 'aria-current': S.tab === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, main ? h('span', { class: 'bub' }, icon(ICONS.today)) : icon(ICONS[t[0]]), t[1]);
   })));
   var rail = $('#fabrail'); rail.textContent = '';
-  if (S.tab === 'today') rail.append(h('div', null, h('button', { class: 'fab', type: 'button', onclick: function () { openAdd(null); } }, icon(ICONS.plus), 'Add Food')));
+  if (S.tab === 'today' && S.todayView !== 'energy') rail.append(h('div', null, h('button', { class: 'fab', type: 'button', onclick: function () { openAdd(null, 'search'); } }, icon(ICONS.plus), 'Add Food')));
   renderStatus();
   window.scrollTo(0, y);
 }
@@ -1242,7 +1244,7 @@ function mealSection(id, name, items) {
       items.length ? h('button', { class: 'link', type: 'button', onclick: function () {
         openMealEditor(null, items.map(function (e) { return { name: e.name, serving: e.serving, grams: e.grams, ml: e.ml, amt: e.amt || e.qty || 1, unit: e.unit || 'serving', qty: num(e.qty) || 1, kcal: e.kcal, p: e.p, c: e.c, f: e.f, n: clone(e.n || {}) }; }), other ? '' : name);
       } }, 'Save as Meal') : null,
-      other ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Add to ' + name, onclick: function () { openAdd(id); } }, '+ Add')),
+      other ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Add to ' + name, onclick: function () { openAdd(id, 'search'); } }, '+ Add')),
     items.length ? mealBars(id, items) : null,
     items.length ? h('ul', null, items.map(function (e) {
       return swipeRow(h('button', { class: 'row', type: 'button', onclick: function () { openEdit(e.id); } },
@@ -1293,10 +1295,18 @@ function noteCard(d, k) {
     h('textarea', { class: 'in', id: 'note-in', 'aria-label': 'Note for the day', placeholder: 'How did today go? Hunger, energy, training.', disabled: !writable(), value: d.note || '',
       oninput: function (e) { var dd = mut(k); dd.note = e.target.value.slice(0, 2000); touchDay(k, 800); } }));
 }
+function setTodayView(v) { S.todayView = v; try { localStorage.setItem('macro-log-todayview', v); } catch (e) {} renderMain(); window.scrollTo(0, 0); }
+function todaySwitch() {
+  return h('div', { class: 'seg', role: 'group', 'aria-label': 'Today view' }, [['log', 'Food Log', 'foods'], ['energy', 'Energy', 'energy']].map(function (x) {
+    return h('button', { type: 'button', class: 'segic', 'aria-pressed': (S.todayView === 'energy' ? 'energy' : 'log') === x[0] ? 'true' : 'false', onclick: function () { setTodayView(x[0]); } }, icon(ICONS[x[2]]), x[1]);
+  }));
+}
 function viewToday() {
+  if (S.todayView === 'energy') return viewEnergy();
   var k = S.date, d = day(k), g = dayGoals(k), t = totals(d.entries);
   return h('div', { class: 'stack' },
     dayHead(k),
+    todaySwitch(),
     S.ready && !S.settings.set ? h('div', { class: 'banner' }, h('p', null, 'These are starter targets. Set your own in Settings.'), h('button', { class: 'btn', type: 'button', onclick: function () { go('settings'); } }, 'Set Targets')) : null,
     factsPanel(t, g),
     gymCard(d, k),
@@ -1792,13 +1802,13 @@ function pullHealth(force, loud) {
     if (Object.keys(old).length) ghFetch(tok, '/gists/' + cfg.id, { method: 'PATCH', body: { files: old } }).catch(function () {});
     healthBusy = false;
     if (loud) toast(msg[0] === 'ok' ? (changed ? 'Updated. ' : 'Up to date. ') + msg[1] : msg[1]);
-    if (!A && (S.tab === 'energy' || S.tab === 'settings')) softRender();
+    if (!A && ((S.tab === 'today' && S.todayView === 'energy') || S.tab === 'settings')) softRender();
     return !!st.today;
   }, function (e) {
     healthBusy = false;
     cfg = healthCfg(); cfg.err = e && e.status === 404 ? 'The Apple Health file is gone from GitHub. Turn sync off and set it up again.' : ghErr(e); writeLS(HEALTH_KEY, cfg);
     if (loud) toast(cfg.err);
-    if (!A && (S.tab === 'energy' || S.tab === 'settings')) softRender();
+    if (!A && ((S.tab === 'today' && S.todayView === 'energy') || S.tab === 'settings')) softRender();
     return false;
   });
 }
@@ -1897,7 +1907,7 @@ function viewEnergy() {
     h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--accent)' }), 'Estimated Burn'), h('span', null, h('i', { style: 'background:var(--ink)' }), 'Eaten')),
     hint('energy', 'Pace is the average daily balance of finished days with food logged, times 7, at about 3,500 kcal per pound.', 'margin-top:8px'));
 
-  return h('div', { class: 'stack' }, dayHead(k), hero, balance, actCard, week);
+  return h('div', { class: 'stack' }, dayHead(k), todaySwitch(), hero, balance, actCard, week);
 }
 function openActivity(k) { var a = day(k).act || {}; A = { view: 'activity', k: k, steps: a.steps > 0 ? String(a.steps) : '', active: a.active > 0 ? String(a.active) : '', extra: a.extra > 0 ? String(a.extra) : '' }; renderSheet(); }
 function activityView() {
@@ -2586,7 +2596,7 @@ function itemFromDraft(d) {
 }
 function baseA(o) { return Object.assign({ view: 'add', mode: 'log', tab: 'search', meal: guessMeal(), draft: blankDraft(), q: '', sq: '', results: null, busy: false, err: '', note: '', editId: null, fromPick: false, fromSaved: false, prevTab: 'search', token: 0, photoUrl: null, confirmDel: false, moreOpen: false }, o); }
 function openAdd(meal, tab, from) {
-  A = baseA({ tab: tab || (recentFoods(1).length ? 'recent' : 'search'), meal: meal || guessMeal() });
+  A = baseA({ tab: tab || 'search', meal: meal || guessMeal() });
   if (from && from.recent) { A.draft = draftFrom(foodFromEntry(from.recent)); A.draft.amt = String(from.recent.amt || from.recent.qty || 1); A.draft.unit = from.recent.unit || 'serving'; A.fromSaved = true; A.tab = 'manual'; A.note = 'Same amount as last time. Change it if you need to.'; }
   if (from && from.food) { A.draft = draftFrom(from.food); A.draft.amt = '1'; A.draft.unit = 'serving'; A.fromSaved = true; A.tab = 'manual'; }
   if (from && from.meal) { A.draft = draftFrom(mealAsFood(from.meal)); A.fromSaved = true; A.tab = 'manual'; A.note = mealServings(from.meal) > 1 ? 'One serving of this meal prep (makes ' + fmtN(mealServings(from.meal)) + ').' : 'Totals of ' + plural(from.meal.items.length, 'food') + ' in this meal.'; }
@@ -3224,7 +3234,7 @@ function savedView() {
     holder);
 }
 function sheetTabs() {
-  var tabs = A.view === 'food' ? [['search', 'Search'], ['photo', 'Photo'], ['manual', 'Manual']] : [['recent', 'Recent'], ['search', 'Search'], ['photo', 'Photo'], ['saved', 'Saved'], ['manual', 'Manual']];
+  var tabs = A.view === 'food' ? [['search', 'Search'], ['photo', 'Photo'], ['manual', 'Manual']] : [['search', 'Search'], ['photo', 'Photo'], ['recent', 'Recent'], ['saved', 'Saved'], ['manual', 'Manual']];
   return h('div', { class: 'seg', role: 'group', 'aria-label': 'How to add' }, tabs.map(function (t) {
     return h('button', { type: 'button', 'aria-pressed': A.tab === t[0] ? 'true' : 'false', onclick: function () {
       stopScan(); A.tab = t[0]; A.err = ''; A.fromPick = false; A.note = '';
