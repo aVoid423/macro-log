@@ -1,6 +1,6 @@
 /* Macro Log offline support: the app itself is cached so it opens with no signal.
    Food database lookups always go to the network and are never cached. */
-var VERSION = 'macro-log-v2';
+var VERSION = 'macro-log-v3';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 var RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 

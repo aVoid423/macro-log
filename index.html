@@ -70,6 +70,26 @@ a.btn { text-decoration: none; color: var(--ink); align-self: flex-start; }
   --hair: #2B332E; --fill: #222A25; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --water: #6CB8F5; --accent: var(--accent-d); --on-accent: #0F1311;
   color-scheme: dark;
 }
+:root[data-theme="midnight"] {
+  --bg: #000000; --surface: #0E0F0F; --ink: #F2F4F3; --on-ink: #000000; --muted: #9AA19E;
+  --hair: #262A29; --fill: #1A1D1C; --p: #8EA2F7; --c: #F0B545; --f: #F27FA0; --n: #6CC6CD; --over: #FF7A70; --ok: #58C48C; --water: #6CB8F5; --accent: var(--accent-d); --on-accent: #000000;
+  color-scheme: dark;
+}
+:root[data-theme="navy"] {
+  --bg: #0E1626; --surface: #16213A; --ink: #EAF0FA; --on-ink: #0E1626; --muted: #A3B0C8;
+  --hair: #2A3858; --fill: #1F2B47; --p: #9DB0FF; --c: #F3BE5A; --f: #F58BAA; --n: #6FD0D6; --over: #FF8A80; --ok: #62CF95; --water: #7CC2FF; --accent: var(--accent-d); --on-accent: #0E1626;
+  color-scheme: dark;
+}
+:root[data-theme="sand"] {
+  --bg: #F4EEE3; --surface: #FFFCF6; --ink: #2A231A; --on-ink: #FFFFFF; --muted: #6B6151;
+  --hair: #DDD1BD; --fill: #EBE2D3; --p: #3452D1; --c: #A86A00; --f: #C23A62; --n: #2B7C84; --over: #BF2A20; --ok: #1F7A4D; --water: #1F7BC9; --accent: var(--accent-l); --on-accent: #FFFFFF;
+  color-scheme: light;
+}
+:root[data-theme="sky"] {
+  --bg: #EAF1FA; --surface: #FFFFFF; --ink: #121A26; --on-ink: #FFFFFF; --muted: #546079;
+  --hair: #CCD8E8; --fill: #DEE7F3; --p: #3452D1; --c: #B47700; --f: #C8355F; --n: #2B7C84; --over: #C42B22; --ok: #1F7A4D; --water: #1F72BD; --accent: var(--accent-l); --on-accent: #FFFFFF;
+  color-scheme: light;
+}
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -194,7 +214,7 @@ details.vm .nlist { padding-top: 6px; }
 .bank .bv { font-weight: 900; font-size: 30px; letter-spacing: -0.01em; line-height: 1; }
 .bank .bv.pos { color: var(--ok); }
 .bank .bv.neg { color: var(--over); }
-.bank .brow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bank .brow, .brow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1.5px var(--hair); background: var(--sw); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
@@ -320,7 +340,7 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .calday { min-height: 62px; padding: 5px 1px 6px; border: 1.5px solid var(--hair); background: var(--surface); border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .calday .dn { font-weight: 800; font-size: 13px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
 .calday.today { border: 2px solid var(--accent); }
-.calday.sel .dn { background: var(--accent); color: var(--on-accent); }
+.calday.picked .dn { background: var(--accent); color: var(--on-accent); }
 .calday.future { opacity: 0.4; }
 .calday.blank { visibility: hidden; }
 .syms { display: grid; grid-template-columns: repeat(2, 15px); gap: 2px; justify-content: center; }
@@ -350,9 +370,59 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .searchbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .searchbar input { min-height: 46px; padding: 10px 12px; font-size: 16px; border-radius: 10px; border: 1.5px solid var(--hair); background: var(--surface); min-width: 0; }
 
+/* 2.0: themes picker, week view, energy, recent, switches */
+.themegrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.thm { border: 2px solid var(--hair); border-radius: 10px; background: var(--surface); padding: 6px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--ink); min-width: 0; }
+.thm[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+.thm .tv { width: 100%; height: 34px; border-radius: 6px; background: var(--tb); border: 1px solid rgba(127,127,127,0.35); display: flex; align-items: center; justify-content: center; gap: 4px; position: relative; overflow: hidden; }
+.thm .tv i { display: block; width: 40%; height: 14px; border-radius: 3px; background: var(--ts); }
+.thm .tv b { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.thm .tv.sys { background: linear-gradient(135deg, #F1F4F0 50%, #0F1311 50%); }
+.thm span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.wklist { display: flex; flex-direction: column; gap: 6px; }
+.wkday { width: 100%; text-align: left; border: 1.5px solid var(--hair); background: var(--surface); border-radius: 10px; padding: 8px 10px; display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; color: var(--ink); }
+.wkday.today { border: 2px solid var(--accent); }
+.wkday.picked .wd b { background: var(--accent); color: var(--on-accent); }
+.wkday.future { opacity: 0.45; }
+.wkday .wd { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.wkday .wd b { font-size: 18px; color: var(--ink); letter-spacing: 0; padding: 1px 5px; border-radius: 6px; }
+.wkvals { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 5px 8px; min-width: 0; }
+.wkv { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; min-width: 0; }
+.wkv span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wkv.none span:last-child { color: var(--muted); font-weight: 500; }
+.calbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.burnhero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.burnhero .big { font-weight: 900; font-size: 48px; line-height: 0.95; letter-spacing: -0.02em; }
+.parts { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+.part { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: baseline; }
+.part .pn { font-weight: 700; font-size: 14px; }
+.part .pn small { color: var(--muted); font-weight: 500; font-size: 12.5px; margin-left: 4px; }
+.part .pv { font-weight: 800; font-size: 14px; }
+.part .bar { grid-column: 1 / -1; height: 6px; }
+.stackbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--fill); margin-top: 12px; }
+.stackbar i { display: block; height: 100%; }
+.bal { font-weight: 900; font-size: 30px; line-height: 1; }
+.bal.def { color: var(--ok); } .bal.sur { color: var(--over); }
+.chart .bburn { fill: var(--accent); }
+.chart .beat { fill: var(--ink); opacity: 0.8; }
+.recent-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.recent-row .pick { min-width: 0; }
+.qadd { width: 52px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.qadd .ic { width: 22px; height: 22px; stroke-width: 2.4; }
+.qadd.done { background: var(--ok); border-color: var(--ok); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 700; }
+.switch input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: var(--hair); position: relative; flex: none; margin: 0; transition: background 0.15s; }
+.switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.15s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(20px); }
+.switch input:disabled { opacity: 0.4; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.steps li { padding-left: 2px; }
+.steps code, .codebox { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: var(--fill); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
+.codebox { display: block; padding: 8px 10px; white-space: pre-wrap; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 2px solid var(--accent);
   padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
-.tabs { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; }
 .tab { background: none; border: 0; border-radius: 10px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 2px; }
 .tab[aria-current="page"] { color: var(--accent); background: var(--fill); }
 .tab.main { color: var(--ink); font-weight: 900; font-size: 12px; justify-content: flex-end; padding-bottom: 2px; }
@@ -444,9 +514,13 @@ var MASS = { g: 1, oz: 28.3495, lb: 453.592, kg: 1000 };
 var VOL = { ml: 1, 'fl oz': 29.5735, cup: 236.588, tbsp: 14.7868, tsp: 4.92892 };
 var ACCENTS = {
   blue: ['Blue', '#3452D1', '#8EA2F7'], green: ['Green', '#1F7A4D', '#58C48C'], teal: ['Teal', '#0F7378', '#5FCFD4'],
-  purple: ['Purple', '#6A3FC8', '#B49BFF'], pink: ['Pink', '#B8245E', '#F27FA0'], orange: ['Orange', '#B8530A', '#FF9F5A'], graphite: ['Graphite', '#3D4744', '#C5CEC9']
+  purple: ['Purple', '#6A3FC8', '#B49BFF'], pink: ['Pink', '#B8245E', '#F27FA0'], orange: ['Orange', '#B8530A', '#FF9F5A'], graphite: ['Graphite', '#3D4744', '#C5CEC9'],
+  red: ['Red', '#B3261E', '#FF8A80'], gold: ['Gold', '#7F5E00', '#F2C14E'], indigo: ['Indigo', '#4338CA', '#A5B4FC'], lime: ['Lime', '#3F6A0C', '#A3E635'], cocoa: ['Cocoa', '#7A4E2D', '#D9A47E']
 };
-var TABS = ['settings', 'calendar', 'today', 'foods', 'progress'];
+/* appearance themes: [id, name, background, card, ink] (the last three only draw the picker tiles) */
+var THEMES = [['system', 'Match Phone', '', '', ''], ['light', 'Light', '#F1F4F0', '#FFFFFF', '#131816'], ['sand', 'Sand', '#F4EEE3', '#FFFCF6', '#2A231A'], ['sky', 'Sky', '#EAF1FA', '#FFFFFF', '#121A26'],
+  ['grey', 'Grey', '#2C3130', '#373D3B', '#EEF1EF'], ['navy', 'Navy', '#0E1626', '#16213A', '#EAF0FA'], ['dark', 'Dark', '#0F1311', '#171C19', '#EDF1ED'], ['midnight', 'Midnight', '#000000', '#0E0F0F', '#F2F4F3']];
+var TABS = ['settings', 'calendar', 'today', 'foods', 'energy', 'progress'];
 var CAL_ITEMS = [['kcal', 'K', 'Calories'], ['p', 'P', 'Protein'], ['c', 'C', 'Carbs'], ['f', 'F', 'Fat'], ['water', 'W', 'Water'], ['gym', 'G', 'Gym Session'], ['weigh', 'S', 'Weigh-In (Scale)']];
 var CAL = {}; CAL_ITEMS.forEach(function (c) { CAL[c[0]] = { sym: c[1], name: c[2] }; });
 /* small filled icons for the calendar, drawn on a 16 x 16 grid */
@@ -480,7 +554,9 @@ function defaultSettings() {
     presets: defaultPresets(), activePreset: null,
     startDate: null, startWeight: null, goalWeight: null, wUnit: 'lb',
     waterSteps: [8], calItems: ['kcal', 'p', 'c', 'f', 'water', 'gym'], margin: 10, set: false,
-    bankFreq: 'weekly', bankDow: 1, bankDom: 1, themeMode: 'system', accent: 'blue'
+    bankFreq: 'weekly', bankDow: 1, bankDom: 1, themeMode: 'system', accent: 'blue',
+    netCarbs: false, weekStart: 0, helpAll: true, helpOff: {},
+    sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health'
   };
 }
 
@@ -533,9 +609,15 @@ var ICONS = {
   cloud: ['M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z'],
   search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M20 20l-4-4'],
   flame: ['M12 3c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-3 1.5-4.7 3-5.7 0 2 1 3.4 2.2 3.7C11 9.5 11 6 12 3z'],
-  bars: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3']
+  bars: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M21 20H3'],
+  energy: ['M13 2L4.5 13.5H11L10 22l8.5-11.5H12z'],
+  help: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6', 'M12 17h.01'],
+  heart: ['M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  steps: ['M8 3c1.7 0 2.5 2 2.5 4.5S9.5 12 8 12s-2.5-2-2.5-4.5S6.3 3 8 3z', 'M5.8 14.5h4.4l-.4 2.5a2 2 0 0 1-3.6 0z', 'M16 6c1.7 0 2.5 2 2.5 4.5S17.5 15 16 15s-2.5-2-2.5-4.5S14.3 6 16 6z', 'M13.8 17.5h4.4l-.4 2.3a2 2 0 0 1-3.6 0z'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+  recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '1.1.3';
+var APP_VERSION = '2.0';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -610,7 +692,7 @@ function amountText(x) {
 
 /* ---------- state ---------- */
 var S = {
-  tab: 'today', date: todayKey(), range: 7, lib: 'foods', foodFilter: '', tag: null, calMonth: todayKey().slice(0, 7),
+  tab: 'today', date: todayKey(), range: 7, calView: 'month', calWeek: null, energyRange: 7, lib: 'foods', foodFilter: '', tag: null, calMonth: todayKey().slice(0, 7),
   settings: normSettings(null), days: {}, foods: {}, meals: {},
   store: 'loading', ready: false, mirror: false, slow: false, netErr: false, readonly: false,
   deferred: false, setOpen: {}, nutOpen: false, presetOpen: false, vmOpen: true, migrated: false, factMode: 'eaten', mealOpen: {}
@@ -646,9 +728,21 @@ function normSettings(o) {
     bankFreq: ['weekly', 'biweekly', 'monthly', 'never'].indexOf(o.bankFreq) >= 0 ? o.bankFreq : 'weekly',
     bankDow: num(o.bankDow) >= 0 && num(o.bankDow) <= 6 && o.bankDow !== undefined ? Math.round(num(o.bankDow)) : 1,
     bankDom: num(o.bankDom) >= 1 && num(o.bankDom) <= 28 ? Math.round(num(o.bankDom)) : 1,
-    themeMode: ['system', 'light', 'grey', 'dark'].indexOf(o.themeMode) >= 0 ? o.themeMode : 'system',
+    themeMode: THEMES.some(function (t) { return t[0] === o.themeMode; }) ? o.themeMode : 'system',
     accent: ACCENTS[o.accent] ? o.accent : 'blue',
     usdaKey: typeof o.usdaKey === 'string' ? o.usdaKey.trim().slice(0, 80) : '',
+    netCarbs: !!o.netCarbs,
+    weekStart: o.weekStart === 1 ? 1 : 0,
+    helpAll: o.helpAll === false ? false : true,
+    helpOff: o.helpOff && typeof o.helpOff === 'object' ? Object.assign({}, o.helpOff) : {},
+    sex: o.sex === 'male' || o.sex === 'female' ? o.sex : '',
+    birthYear: num(o.birthYear) > 1900 && num(o.birthYear) < 2100 ? Math.round(num(o.birthYear)) : null,
+    heightCm: num(o.heightCm) >= 90 && num(o.heightCm) <= 250 ? r1(num(o.heightCm)) : null,
+    useHealthActive: o.useHealthActive === false ? false : true,
+    gymBurn: num(o.gymBurn) >= 0 && o.gymBurn !== undefined && o.gymBurn !== null && o.gymBurn !== '' ? Math.round(num(o.gymBurn)) : d.gymBurn,
+    tef: o.tef === false ? false : true,
+    burnAdj: num(o.burnAdj) >= -40 && num(o.burnAdj) <= 40 ? Math.round(num(o.burnAdj)) : 0,
+    shortcutName: typeof o.shortcutName === 'string' && o.shortcutName.trim() ? o.shortcutName.trim().slice(0, 60) : d.shortcutName,
     set: 'set' in o ? !!o.set : !!o.goals
   };
 }
@@ -656,7 +750,9 @@ function settingsBody() {
   var x = S.settings;
   return { goals: x.goals, ngoals: x.ngoals, pinned: x.pinned, meals: x.meals, gymTypes: x.gymTypes, presets: x.presets, activePreset: x.activePreset,
     startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, margin: x.margin, set: x.set,
-    bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey };
+    bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey,
+    netCarbs: x.netCarbs, weekStart: x.weekStart, helpAll: x.helpAll, helpOff: x.helpOff, sex: x.sex, birthYear: x.birthYear, heightCm: x.heightCm,
+    useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
 }
 function blankDay(k) { return { date: k, entries: [], water: 0, weight: null, note: '', gym: { done: false, type: '' } }; }
 function day(k) { return S.days[k] || blankDay(k); }
@@ -701,7 +797,17 @@ function totals(list) {
   Object.keys(t.n).forEach(function (k) { t.n[k] = r2(t.n[k]); });
   return t;
 }
-function macroLine(t) { return 'P ' + g1(t.p) + '  C ' + g1(t.c) + '  F ' + g1(t.f); }
+/* carbs as shown: net carbs (carbs minus fiber) when that setting is on; stored numbers stay as total carbs */
+function carbsOf(t) { var c = num(t.c); return S.settings.netCarbs ? r1(Math.max(0, c - num(t.n && t.n.fiber))) : c; }
+function carbName() { return S.settings.netCarbs ? 'Net Carbs' : 'Carbs'; }
+function macroLine(t) { return 'P ' + g1(t.p) + '  ' + (S.settings.netCarbs ? 'NC ' : 'C ') + g1(carbsOf(t)) + '  F ' + g1(t.f); }
+/* help text: each one can be hidden in Settings, or all at once */
+var HELP = [['add', 'Adding Food'], ['mealedit', 'Building Meals'], ['share', 'Sharing Foods and Meals'], ['foods', 'Foods Tab Tags'], ['recent', 'Recent Foods'],
+  ['caltap', 'Calendar: Tap a Day'], ['calrules', 'Calendar: How Targets Count'], ['energy', 'Energy Tab'],
+  ['journey', 'Settings: Your Journey'], ['targets', 'Settings: Daily Targets'], ['nutrients', 'Settings: Vitamins and Minerals'], ['gym', 'Settings: Gym Days'], ['meals', 'Settings: Meals'],
+  ['bank', 'Settings: Calorie Bank'], ['burn', 'Settings: Energy and Apple Health'], ['calset', 'Settings: Calendar'], ['food', 'Settings: Food Search'], ['look', 'Settings: Color Scheme'], ['backup', 'Settings: Backup and Offline']];
+function helpOn(id) { var st = S.settings; return st.helpAll !== false && !(st.helpOff && st.helpOff[id]); }
+function hint(id, text, style) { return helpOn(id) ? h('p', { class: 'hint', style: style || null }, text) : null; }
 function nCount(x) { return x && x.n ? Object.keys(x.n).length : 0; }
 function lc(x) { return String(x || '').toLowerCase(); }
 function allTags() {
@@ -811,7 +917,7 @@ function migrateFoods(list) {
 }
 var lastToday = todayKey();
 function init() {
-  try { S.factMode = localStorage.getItem('macro-log-facts') === 'left' ? 'left' : 'eaten'; } catch (e) {}
+  try { S.factMode = localStorage.getItem('macro-log-facts') === 'left' ? 'left' : 'eaten'; S.calView = localStorage.getItem('macro-log-calview') === 'week' ? 'week' : 'month'; } catch (e) {}
   loadMirror();
   S.store = 'local'; S.ready = true; pending = {};
   renderMain();
@@ -836,7 +942,9 @@ function init() {
     var tk = todayKey();
     if (tk !== lastToday) { if (S.date === lastToday) S.date = tk; lastToday = tk; if (!A) renderMain(); }
     dailyBackups();
+    afterReturn();
   });
+  pullHealth(true);
 }
 function writable() {
   if (S.readonly) return false;
@@ -999,15 +1107,15 @@ function renderMain() {
     h('div', { class: 'status', id: 'status' }, h('i'), h('span', { id: 'status-t' })),
     h('div', { class: 'status', id: 'net' }, h('i'), h('span', { id: 'net-t' }))));
   var main = $('#main'); main.textContent = '';
-  var views = { today: viewToday, calendar: viewCalendar, foods: viewFoods, progress: viewProgress, settings: viewSettings };
+  var views = { today: viewToday, calendar: viewCalendar, foods: viewFoods, energy: viewEnergy, progress: viewProgress, settings: viewSettings };
   main.append(views[S.tab]());
   var tabs = $('#tabs'); tabs.textContent = '';
-  tabs.append(h('div', { class: 'tabs' }, [['settings', 'Settings'], ['calendar', 'Calendar'], ['today', 'Today'], ['foods', 'Foods'], ['progress', 'Progress']].map(function (t) {
+  tabs.append(h('div', { class: 'tabs' }, [['settings', 'Settings'], ['calendar', 'Calendar'], ['today', 'Today'], ['foods', 'Foods'], ['energy', 'Energy'], ['progress', 'Progress']].map(function (t) {
     var main = t[0] === 'today';
     return h('button', { class: 'tab' + (main ? ' main' : ''), type: 'button', 'aria-current': S.tab === t[0] ? 'page' : null, onclick: function () { go(t[0]); } }, main ? h('span', { class: 'bub' }, icon(ICONS.today)) : icon(ICONS[t[0]]), t[1]);
   })));
   var rail = $('#fabrail'); rail.textContent = '';
-  if (S.tab === 'today') rail.append(h('div', null, h('button', { class: 'fab', type: 'button', onclick: function () { openAdd(null, 'search'); } }, icon(ICONS.plus), 'Add Food')));
+  if (S.tab === 'today') rail.append(h('div', null, h('button', { class: 'fab', type: 'button', onclick: function () { openAdd(null); } }, icon(ICONS.plus), 'Add Food')));
   renderStatus();
   window.scrollTo(0, y);
 }
@@ -1067,7 +1175,7 @@ function factsPanel(t, g) {
     h('div', { class: 'rule-s' }),
     barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true, o),
     h('div', { class: 'rule-s' }),
-    barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true, o),
+    barRow(carbName(), 'var(--c)', carbsOf(t), g.c, 'g', false, true, o),
     h('div', { class: 'rule-s' }),
     barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true, o),
     h('div', { class: 'rule-m' }),
@@ -1134,7 +1242,7 @@ function mealSection(id, name, items) {
       items.length ? h('button', { class: 'link', type: 'button', onclick: function () {
         openMealEditor(null, items.map(function (e) { return { name: e.name, serving: e.serving, grams: e.grams, ml: e.ml, amt: e.amt || e.qty || 1, unit: e.unit || 'serving', qty: num(e.qty) || 1, kcal: e.kcal, p: e.p, c: e.c, f: e.f, n: clone(e.n || {}) }; }), other ? '' : name);
       } }, 'Save as Meal') : null,
-      other ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Add to ' + name, onclick: function () { openAdd(id, 'search'); } }, '+ Add')),
+      other ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Add to ' + name, onclick: function () { openAdd(id); } }, '+ Add')),
     items.length ? mealBars(id, items) : null,
     items.length ? h('ul', null, items.map(function (e) {
       return swipeRow(h('button', { class: 'row', type: 'button', onclick: function () { openEdit(e.id); } },
@@ -1151,7 +1259,7 @@ function mealBars(id, items) {
   return h('div', { class: 'mealbars', 'aria-label': 'Meal totals' },
     barRow('Calories', 'var(--ink)', t.kcal, g.kcal, 'kcal', false, false),
     barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true),
-    barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true),
+    barRow(carbName(), 'var(--c)', carbsOf(t), g.c, 'g', false, true),
     barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true),
     det);
 }
@@ -1281,6 +1389,7 @@ function bankCard(k) {
     isToday ? h('span', { class: 'sub num' }, eaten ? 'Today so far: ' + sgn(left) + ' kcal, added when the day ends' : 'Today is added when the day ends') : null);
 }
 
+function calName(it) { return it === 'c' ? carbName() : CAL[it].name; }
 function calStatus(item, k) {
   if (k > todayKey()) return null;
   var d = day(k), g = dayGoals(k), m = S.settings.margin / 100;
@@ -1289,58 +1398,117 @@ function calStatus(item, k) {
   if (item === 'water') return !d.water ? 'none' : d.water >= g.water ? 'met' : 'miss';
   if (!(d.entries || []).length) return 'none';
   if (item === 'kcal') return k === todayKey() ? 'none' : bankAt(k).bal < 0 ? 'miss' : 'met';
-  var t = totals(d.entries), v = t[item], goal = g[item];
+  var t = totals(d.entries), v = item === 'c' ? carbsOf(t) : t[item], goal = g[item];
   if (!goal) return 'none';
   if (item === 'p') return v >= goal * (1 - m) ? 'met' : 'miss';
   return Math.abs(v - goal) <= goal * m ? 'met' : 'miss';
 }
+/* what a day shows next to each icon in week view */
+function calValue(item, k) {
+  var d = day(k), t = totals(d.entries), has = (d.entries || []).length > 0;
+  if (item === 'kcal') return has ? fmt(t.kcal) : '';
+  if (item === 'p') return has ? g1(t.p) + ' g' : '';
+  if (item === 'c') return has ? g1(carbsOf(t)) + ' g' : '';
+  if (item === 'f') return has ? g1(t.f) + ' g' : '';
+  if (item === 'water') return d.water ? fmtN(d.water) + ' oz' : '';
+  if (item === 'gym') return d.gym && d.gym.done ? (d.gym.type || 'Done') : '';
+  if (item === 'weigh') return d.weight ? g1(wShow(d.weight)) + ' ' + S.settings.wUnit : '';
+  return '';
+}
+function weekStartOf(k) { return addDays(k, -((toDate(k).getDay() - S.settings.weekStart + 7) % 7)); }
+function setCalView(v) { S.calView = v; try { localStorage.setItem('macro-log-calview', v); } catch (e) {} renderMain(); }
+function calSummary(counts, title) {
+  var items = S.settings.calItems;
+  return h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('bars', '--p', title), h('span', { class: 'sub' }, 'Met / Missed')),
+    items.length ? h('div', { class: 'calsum' }, items.map(function (it) {
+      var c = counts[it];
+      return [h('span', { class: 'sym lg ' + (c.met >= c.miss && c.met ? 'met' : c.miss ? 'miss' : 'none'), 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'nm' }, calName(it)),
+        h('span', { class: 'ct num' }, (it === 'gym' || it === 'weigh') ? plural(c.met, 'day') : c.met + ' / ' + c.miss + (c.none ? ' · ' + c.none + ' not tracked' : ''))];
+    })) : h('p', { class: 'hint' }, 'Pick what the calendar shows in Settings.'),
+    h('div', { class: 'legend', style: 'margin-top:12px' },
+      h('span', null, h('i', { style: 'background:var(--ok)' }), 'Target Met'),
+      h('span', null, h('i', { style: 'background:var(--over)' }), 'Missed'),
+      h('span', null, h('i', { style: 'background:var(--fill);outline:1px solid var(--hair)' }), 'Not Tracked')),
+    hint('calrules', 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. ' + carbName() + ' and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water counts when you hit the target.', 'margin-top:8px'));
+}
 function viewCalendar() {
-  var ym = S.calMonth, first = toDate(ym + '-01'), y = first.getFullYear(), mo = first.getMonth();
-  var dim = new Date(y, mo + 1, 0).getDate(), lead = first.getDay(), tk = todayKey(), items = S.settings.calItems;
-  var isCur = ym === tk.slice(0, 7);
-  function shift(n) { var d = new Date(y, mo + n, 1); S.calMonth = keyOf(d).slice(0, 7); renderMain(); }
-  var cells = [];
-  ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (w) { cells.push(h('div', { class: 'calwd', 'aria-hidden': 'true' }, w)); });
-  for (var i = 0; i < lead; i++) cells.push(h('div', { class: 'calday blank', 'aria-hidden': 'true' }));
+  var tk = todayKey(), items = S.settings.calItems, week = S.calView === 'week';
   var counts = {};
   items.forEach(function (it) { counts[it] = { met: 0, miss: 0, none: 0 }; });
-  for (var dn = 1; dn <= dim; dn++) {
-    (function (dn) {
-      var k = ym + '-' + pad2(dn), future = k > tk, label = [toDate(k).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })];
-      var syms = items.map(function (it) {
-        var stt = calStatus(it, k);
-        if (!stt) return null;
-        counts[it][stt]++;
-        label.push(CAL[it].name + ' ' + (stt === 'met' ? 'met' : stt === 'miss' ? 'missed' : 'not tracked'));
-        return h('span', { class: 'sym ' + stt, 'aria-hidden': 'true' }, symIcon(it));
-      });
-      cells.push(h('button', { type: 'button', class: 'calday' + (k === tk ? ' today' : '') + (k === S.date ? ' sel' : '') + (future ? ' future' : ''), disabled: future, 'aria-label': label.join(', '),
-        onclick: function () { S.date = k; go('today'); } },
-        h('span', { class: 'dn num' }, String(dn)),
-        future ? null : h('span', { class: 'syms' }, syms)));
-    })(dn);
+  function dayLabel(k) {
+    var label = [toDate(k).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })];
+    return label;
+  }
+  var toggle = h('div', { class: 'miniseg', role: 'group', 'aria-label': 'Calendar view' }, [['month', 'Month'], ['week', 'Week']].map(function (m) {
+    return h('button', { type: 'button', 'aria-pressed': (week ? 'week' : 'month') === m[0] ? 'true' : 'false', onclick: function () { setCalView(m[0]); } }, m[1]);
+  }));
+  var body, head, isCur, title;
+  if (week) {
+    var ws = S.calWeek && S.calWeek <= tk ? weekStartOf(S.calWeek) : weekStartOf(tk), we = addDays(ws, 6);
+    isCur = ws === weekStartOf(tk);
+    var rows = [];
+    for (var i = 0; i < 7; i++) {
+      (function (k) {
+        var future = k > tk, label = dayLabel(k);
+        var vals = items.map(function (it) {
+          var stt = calStatus(it, k);
+          if (!stt) return null;
+          counts[it][stt]++;
+          var v = calValue(it, k);
+          label.push(calName(it) + ' ' + (stt === 'met' ? 'met' : stt === 'miss' ? 'missed' : 'not tracked') + (v ? ', ' + v : ''));
+          return h('span', { class: 'wkv' + (v ? '' : ' none') }, h('span', { class: 'sym ' + stt, 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'num' }, v || '\u2014'));
+        });
+        rows.push(h('button', { type: 'button', class: 'wkday' + (k === tk ? ' today' : '') + (k === S.date ? ' picked' : '') + (future ? ' future' : ''), disabled: future, 'aria-label': label.join(', '),
+          onclick: function () { S.date = k; go('today'); } },
+          h('span', { class: 'wd', 'aria-hidden': 'true' }, toDate(k).toLocaleDateString(undefined, { weekday: 'short' }), h('b', { class: 'num' }, String(toDate(k).getDate()))),
+          future ? h('span', { class: 'sub' }, 'Coming Up') : h('span', { class: 'wkvals' }, vals)));
+      })(addDays(ws, i));
+    }
+    var sameMonth = ws.slice(0, 7) === we.slice(0, 7);
+    title = shortDate(ws) + ' \u2013 ' + (sameMonth ? String(toDate(we).getDate()) : shortDate(we));
+    head = h('div', { class: 'calhead' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Previous week', onclick: function () { S.calWeek = addDays(ws, -7); renderMain(); } }, icon(ICONS.prev)),
+      h('div', { class: 'mid' }, h('h3', null, title)),
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Next week', disabled: isCur, onclick: function () { S.calWeek = addDays(ws, 7); renderMain(); } }, icon(ICONS.next)));
+    body = h('div', { class: 'wklist' }, rows);
+  } else {
+    var ym = S.calMonth, first = toDate(ym + '-01'), y = first.getFullYear(), mo = first.getMonth();
+    var dim = new Date(y, mo + 1, 0).getDate(), wst = S.settings.weekStart, lead = (first.getDay() - wst + 7) % 7;
+    isCur = ym === tk.slice(0, 7);
+    var shift = function (n) { var d = new Date(y, mo + n, 1); S.calMonth = keyOf(d).slice(0, 7); renderMain(); };
+    var cells = [], wds = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    for (var w = 0; w < 7; w++) cells.push(h('div', { class: 'calwd', 'aria-hidden': 'true' }, wds[(w + wst) % 7]));
+    for (var b = 0; b < lead; b++) cells.push(h('div', { class: 'calday blank', 'aria-hidden': 'true' }));
+    for (var dn = 1; dn <= dim; dn++) {
+      (function (dn) {
+        var k = ym + '-' + pad2(dn), future = k > tk, label = dayLabel(k);
+        var syms = items.map(function (it) {
+          var stt = calStatus(it, k);
+          if (!stt) return null;
+          counts[it][stt]++;
+          label.push(calName(it) + ' ' + (stt === 'met' ? 'met' : stt === 'miss' ? 'missed' : 'not tracked'));
+          return h('span', { class: 'sym ' + stt, 'aria-hidden': 'true' }, symIcon(it));
+        });
+        cells.push(h('button', { type: 'button', class: 'calday' + (k === tk ? ' today' : '') + (k === S.date ? ' picked' : '') + (future ? ' future' : ''), disabled: future, 'aria-label': label.join(', '),
+          onclick: function () { S.date = k; go('today'); } },
+          h('span', { class: 'dn num' }, String(dn)),
+          future ? null : h('span', { class: 'syms' }, syms)));
+      })(dn);
+    }
+    title = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    head = h('div', { class: 'calhead' },
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Previous month', onclick: function () { shift(-1); } }, icon(ICONS.prev)),
+      h('div', { class: 'mid' }, h('h3', null, title)),
+      h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Next month', disabled: isCur, onclick: function () { shift(1); } }, icon(ICONS.next)));
+    body = h('div', { class: 'calgrid' }, cells);
   }
   return h('div', { class: 'stack' },
-    h('div', { class: 'pagehead' }, h('h2', null, 'Calendar'), isCur ? null : h('button', { class: 'link', type: 'button', onclick: function () { S.calMonth = tk.slice(0, 7); renderMain(); } }, 'This Month')),
-    h('section', { class: 'card stack', style: 'gap:12px' },
-      h('div', { class: 'calhead' },
-        h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Previous month', onclick: function () { shift(-1); } }, icon(ICONS.prev)),
-        h('div', { class: 'mid' }, h('h3', null, first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))),
-        h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Next month', disabled: isCur, onclick: function () { shift(1); } }, icon(ICONS.next))),
-      h('div', { class: 'calgrid' }, cells),
-      h('p', { class: 'hint' }, 'Tap a day to open its log.')),
-    h('section', { class: 'card' },
-      h('div', { class: 'cardhead' }, ttl('bars', '--p', 'This Month'), h('span', { class: 'sub' }, 'Met / Missed')),
-      items.length ? h('div', { class: 'calsum' }, items.map(function (it) {
-        var c = counts[it];
-        return [h('span', { class: 'sym lg ' + (c.met >= c.miss && c.met ? 'met' : c.miss ? 'miss' : 'none'), 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'nm' }, CAL[it].name),
-          h('span', { class: 'ct num' }, (it === 'gym' || it === 'weigh') ? plural(c.met, 'day') : c.met + ' / ' + c.miss + (c.none ? ' · ' + c.none + ' not tracked' : ''))];
-      })) : h('p', { class: 'hint' }, 'Pick what the calendar shows in Settings.'),
-      h('div', { class: 'legend', style: 'margin-top:12px' },
-        h('span', null, h('i', { style: 'background:var(--ok)' }), 'Target Met'),
-        h('span', null, h('i', { style: 'background:var(--over)' }), 'Missed'),
-        h('span', null, h('i', { style: 'background:var(--fill);outline:1px solid var(--hair)' }), 'Not Tracked')),
-      h('p', { class: 'hint', style: 'margin-top:8px' }, 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. Carbs and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water counts when you hit the target.')));
+    h('div', { class: 'pagehead' }, h('h2', null, 'Calendar'),
+      isCur ? null : h('button', { class: 'link', type: 'button', onclick: function () { if (week) S.calWeek = null; else S.calMonth = tk.slice(0, 7); renderMain(); } }, week ? 'This Week' : 'This Month')),
+    h('div', { class: 'calbar' }, toggle),
+    h('section', { class: 'card stack', style: 'gap:12px' }, head, body, hint('caltap', 'Tap a day to open its log.')),
+    calSummary(counts, week ? (isCur ? 'This Week' : 'That Week') : (isCur ? 'This Month' : 'That Month')));
 }
 
 /* ---------- foods and meals library ---------- */
@@ -1353,7 +1521,44 @@ function matches(x) {
   var q = lc(S.foodFilter).trim();
   return (!q || lc(x.name).indexOf(q) >= 0) && (!S.tag || hasTag(x, S.tag));
 }
+/* recently logged foods, newest first, one per name and serving */
+function recentFoods(limit) {
+  var out = [], seen = {}, ks = Object.keys(S.days).sort().reverse();
+  for (var i = 0; i < ks.length && out.length < (limit || 25); i++) {
+    var es = (S.days[ks[i]].entries || []).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    for (var j = 0; j < es.length && out.length < (limit || 25); j++) {
+      var e = es[j], key = lc(e.name) + '|' + (e.serving || '');
+      if (!e.name || seen[key]) continue;
+      seen[key] = 1; out.push({ e: e, day: ks[i] });
+    }
+  }
+  return out;
+}
+function isSavedFood(e) { return Object.keys(S.foods).some(function (k) { return lc(S.foods[k].name) === lc(e.name) && (S.foods[k].serving || '') === (e.serving || ''); }); }
+function foodFromEntry(e) {
+  var it = { name: e.name, serving: e.serving, kcal: e.kcal, p: e.p, c: e.c, f: e.f, n: clone(e.n || {}) };
+  if (e.grams) it.grams = e.grams; if (e.ml) it.ml = e.ml;
+  return it;
+}
+function saveRecent(e) {
+  if (!canWrite() || isSavedFood(e)) return;
+  var fid = rid(); S.foods[fid] = Object.assign({ id: fid, t: Date.now(), tags: [] }, foodFromEntry(e)); touch('f-' + fid); renderMain(); toast(e.name + ' saved to My Foods');
+}
+function recentList() {
+  var q = lc(S.foodFilter).trim(), all = recentFoods(40), list = all.filter(function (r) { return !q || lc(r.e.name).indexOf(q) >= 0; });
+  if (!list.length) return h('p', { class: 'hint' }, all.length ? 'Nothing recent matches that search.' : 'Foods you log show up here, newest first.');
+  return h('ul', { class: 'list' }, list.map(function (r) {
+    var e = r.e, saved = isSavedFood(e), t = totals([e]);
+    return h('li', { class: 'food' },
+      h('span', { class: 't' }, e.name),
+      h('span', { class: 'acts' },
+        h('button', { class: 'btn primary small', type: 'button', onclick: function () { openAdd(null, 'manual', { recent: e }); } }, 'Log'),
+        saved ? null : h('button', { class: 'link', type: 'button', 'aria-label': 'Save ' + e.name + ' to My Foods', onclick: function () { saveRecent(e); } }, 'Save')),
+      h('span', { class: 'm num' }, 'Last: ' + amountText(e) + '  ·  ' + fmt(t.kcal) + ' kcal  ·  ' + macroLine(t) + '  ·  ' + (r.day === todayKey() ? 'Today' : shortDate(r.day))));
+  }));
+}
 function libList() {
+  if (S.lib === 'recent') return recentList();
   var isMeals = S.lib === 'meals', all = isMeals ? sortedMeals() : sortedFoods(), list = all.filter(matches);
   if (!list.length) return h('p', { class: 'hint' }, all.length ? 'Nothing matches that search or tag.' : isMeals ? 'No meals yet. A meal combines saved foods so the totals add up for you.' : 'No saved foods yet. Tap New food, or tick "Save to my foods" when you log something.');
   return h('ul', { class: 'list' }, list.map(function (x) {
@@ -1368,23 +1573,24 @@ function libList() {
   }));
 }
 function viewFoods() {
-  var isMeals = S.lib === 'meals', holder = h('div', null, libList());
-  var src = isMeals ? S.meals : S.foods, tags = allTags().filter(function (t) { return Object.keys(src).some(function (k) { return hasTag(src[k], t); }); });
+  var isMeals = S.lib === 'meals', isRecent = S.lib === 'recent', holder = h('div', null, libList());
+  var src = isMeals ? S.meals : S.foods, tags = isRecent ? [] : allTags().filter(function (t) { return Object.keys(src).some(function (k) { return hasTag(src[k], t); }); });
   if (S.tag && !tags.some(function (t) { return lc(t) === lc(S.tag); })) S.tag = null;
   return h('div', { class: 'stack' },
     h('div', { class: 'pagehead' }, h('h2', null, 'My Foods'),
       h('div', { class: 'btnrow' },
         h('button', { class: 'btn small', type: 'button', onclick: function () { openReceive(null); } }, 'Add Shared'),
         h('button', { class: 'btn primary small', type: 'button', onclick: function () { if (isMeals) openMealEditor(null); else openFoodEditor(null); } }, isMeals ? 'New Meal' : 'New Food'))),
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Library' }, [['foods', 'Foods'], ['meals', 'Meals']].map(function (x) {
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Library' }, [['recent', 'Recent'], ['foods', 'Foods'], ['meals', 'Meals']].map(function (x) {
       return h('button', { type: 'button', 'aria-pressed': S.lib === x[0] ? 'true' : 'false', onclick: function () { S.lib = x[0]; S.tag = null; renderMain(); } }, x[1]);
     })),
-    h('label', { class: 'fld' }, h('span', null, 'Search'), h('input', { type: 'search', id: 'food-filter', autocomplete: 'off', value: S.foodFilter, placeholder: isMeals ? 'Search meals' : 'Search foods', 'data-ekh': 'search',
+    h('label', { class: 'fld' }, h('span', null, 'Search'), h('input', { type: 'search', id: 'food-filter', autocomplete: 'off', value: S.foodFilter, placeholder: isMeals ? 'Search meals' : isRecent ? 'Search recent foods' : 'Search foods', 'data-ekh': 'search',
       oninput: function (e) { S.foodFilter = e.target.value; holder.textContent = ''; holder.append(libList()); } })),
+    isRecent ? hint('recent', 'Your most recently logged foods. Tap Log to add one again with the same amount, or Save to keep it in My Foods.') :
     tags.length ? h('div', { class: 'tagscroll', role: 'group', 'aria-label': 'Tags', 'data-noswipe': '1' },
       [null].concat(tags).map(function (t) {
         return h('button', { class: 'chip', type: 'button', 'aria-pressed': (t === null ? !S.tag : S.tag && lc(S.tag) === lc(t)) ? 'true' : 'false', onclick: function () { S.tag = t; renderMain(); } }, t === null ? 'All' : t);
-      })) : h('p', { class: 'hint' }, 'Add tags like Breakfast, High protein or Snacks when you edit a ' + (isMeals ? 'meal' : 'food') + ', and they show up here as tabs.'),
+      })) : hint('foods', 'Add tags like Breakfast, High protein or Snacks when you edit a ' + (isMeals ? 'meal' : 'food') + ', and they show up here as tabs.'),
     holder);
 }
 
@@ -1468,7 +1674,7 @@ function viewProgress() {
   var keys = rangeKeys(), g = S.settings.goals;
   var logged = keys.filter(function (k) { return (day(k).entries || []).length > 0; });
   var avg = { kcal: 0, p: 0, c: 0, f: 0 };
-  logged.forEach(function (k) { var t = totals(day(k).entries); avg.kcal += t.kcal; avg.p += t.p; avg.c += t.c; avg.f += t.f; });
+  logged.forEach(function (k) { var t = totals(day(k).entries); avg.kcal += t.kcal; avg.p += t.p; avg.c += carbsOf(t); avg.f += t.f; });
   if (logged.length) Object.keys(avg).forEach(function (x) { avg[x] /= logged.length; });
   var waterDays = keys.filter(function (k) { return day(k).water > 0; });
   var waterAvg = waterDays.length ? Math.round(waterDays.reduce(function (a, k) { return a + day(k).water; }, 0) / waterDays.length) : 0;
@@ -1484,9 +1690,286 @@ function viewProgress() {
       h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--ink)' }), 'At or Under Target'), h('span', null, h('i', { style: 'background:var(--over)' }), 'Over Target'))),
     h('section', { class: 'card' },
       h('div', { class: 'cardhead' }, ttl('bars', '--p', 'Average Macros'), h('span', { class: 'sub' }, 'Per Logged Day')),
-      logged.length ? h('div', { class: 'nlist' }, barRow('Protein', 'var(--p)', r1(avg.p), g.p, 'g', false, true), barRow('Carbs', 'var(--c)', r1(avg.c), g.c, 'g', false, true), barRow('Fat', 'var(--f)', r1(avg.f), g.f, 'g', false, true)) : h('p', { class: 'hint' }, 'Log some food to see averages.'),
+      logged.length ? h('div', { class: 'nlist' }, barRow('Protein', 'var(--p)', r1(avg.p), g.p, 'g', false, true), barRow(carbName(), 'var(--c)', r1(avg.c), g.c, 'g', false, true), barRow('Fat', 'var(--f)', r1(avg.f), g.f, 'g', false, true)) : h('p', { class: 'hint' }, 'Log some food to see averages.'),
       waterAvg ? h('p', { class: 'hint num', style: 'margin-top:12px' }, 'Water averages ' + waterAvg + ' fl oz on days you tracked it.') : null),
     gymProgressCard(keys));
+}
+
+/* ---------- energy: estimated daily burn, with steps and active energy from Apple Health ---------- */
+var HEALTH_KEY = 'macro-log-health', HEALTH_MARK = 'macro-log-health.txt', HEALTH_DESC = 'Macro Log health';
+var REQ_TEXT = '{"files":{"health-DATE.txt":{"content":"date=DATE;steps=STEPS;active=ACTIVE;resting=RESTING"}}}';
+function healthCfg() { return readLS(HEALTH_KEY, {}); }
+/* body weight in lb on day k: the latest weigh-in on or before it, else the day 1 weight */
+function weightOn(k) {
+  var last = null;
+  Object.keys(S.days).forEach(function (x) { if (x <= k && S.days[x].weight && (!last || x > last)) last = x; });
+  return last ? S.days[last].weight : S.settings.startWeight;
+}
+function ageOn(k) { var by = S.settings.birthYear; return by ? toDate(k).getFullYear() - by : null; }
+function profileMissing() {
+  var st = S.settings, out = [];
+  if (!st.sex) out.push('sex'); if (!st.birthYear) out.push('age'); if (!st.heightCm) out.push('height'); if (!weightOn(todayKey())) out.push('weight');
+  return out;
+}
+/* resting burn from the Mifflin-St Jeor formula */
+function bmrOn(k) {
+  var st = S.settings, lb = weightOn(k), age = ageOn(k);
+  if (!st.sex || !lb || !st.heightCm || !age) return null;
+  return Math.round(10 * (lb / LB_PER_KG) + 6.25 * st.heightCm - 5 * age + (st.sex === 'male' ? 5 : -161));
+}
+/* walking on top of resting: about 0.5 kcal per kg per km, with stride from height */
+function stepKcal(steps, k) {
+  var lb = weightOn(k), cm = S.settings.heightCm || (S.settings.sex === 'female' ? 163 : 176);
+  if (!lb || !steps) return 0;
+  return Math.round(0.5 * (lb / LB_PER_KG) * (steps * cm * 0.415 / 100000));
+}
+function burnFor(k) {
+  var st = S.settings, d = day(k), act = d.act || {}, parts = [], bmr = bmrOn(k);
+  var resting = bmr, restNote = 'From Your Size and Age';
+  if (!resting && act.resting > 0) { resting = Math.round(act.resting); restNote = 'Apple Health'; }
+  if (resting) parts.push({ id: 'rest', name: 'Resting', note: restNote, kcal: resting, col: '--p' });
+  if (st.useHealthActive && act.active > 0) parts.push({ id: 'active', name: 'Active Energy', note: 'Apple Health' + (act.steps > 0 ? ', ' + fmt(act.steps) + ' steps' : ''), kcal: Math.round(act.active), col: '--over' });
+  else {
+    if (act.steps > 0) parts.push({ id: 'steps', name: 'Walking', note: fmt(act.steps) + ' steps', kcal: stepKcal(act.steps, k), col: '--ok' });
+    if (d.gym && d.gym.done && st.gymBurn > 0) parts.push({ id: 'gym', name: 'Gym Session', note: d.gym.type || 'Estimate', kcal: st.gymBurn, col: '--c' });
+  }
+  if (act.extra > 0) parts.push({ id: 'extra', name: 'Other Activity', note: 'Entered by You', kcal: Math.round(act.extra), col: '--n' });
+  var eaten = totals(d.entries).kcal;
+  if (st.tef && eaten > 0) parts.push({ id: 'tef', name: 'Digestion', note: '10% of Food Eaten', kcal: Math.round(eaten * 0.1), col: '--f' });
+  var sum = parts.reduce(function (a, x) { return a + x.kcal; }, 0), adj = st.burnAdj && sum ? Math.round(sum * st.burnAdj / 100) : 0;
+  if (adj) parts.push({ id: 'adj', name: 'Fine-Tune', note: (st.burnAdj > 0 ? '+' : '') + st.burnAdj + '%', kcal: adj, col: '--muted' });
+  return { total: sum + adj, parts: parts, ok: !!resting, eaten: eaten, logged: (d.entries || []).length > 0, act: act };
+}
+function parseHealth(text) {
+  var o = {};
+  String(text || '').split(/[;\n&]+/).forEach(function (pair) {
+    var i = pair.indexOf('='); if (i < 0) return;
+    var key = lc(pair.slice(0, i)).trim(), raw = pair.slice(i + 1);
+    if (key === 'date') { var m = raw.match(/\d{4}-\d{2}-\d{2}/); if (m) o.date = m[0]; return; }
+    var v = parseFloat(raw.replace(/,/g, '').replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(v) || v < 0) return;
+    if (key === 'steps') o.steps = Math.round(v); else if (key === 'active') o.active = Math.round(v); else if (key === 'resting') o.resting = Math.round(v);
+  });
+  return o;
+}
+var healthBusy = false, healthAt = 0;
+function pullHealth(force, loud) {
+  var cfg = healthCfg(), tok = gistCfg().token;
+  if (!cfg.id || !tok || healthBusy) return Promise.resolve(false);
+  if (navigator.onLine === false) { if (loud) toast('You are offline. Try again with a connection.'); return Promise.resolve(false); }
+  if (!force && Date.now() - healthAt < 20000) return Promise.resolve(false);
+  healthBusy = true; healthAt = Date.now();
+  return ghFetch(tok, '/gists/' + cfg.id).then(function (g) {
+    var files = g.files || {}, changed = 0, old = {}, cut = addDays(todayKey(), -21), when = Date.parse(g.updated_at) || Date.now();
+    Object.keys(files).forEach(function (name) {
+      var m = name.match(/^health-(\d{4}-\d{2}-\d{2})\.txt$/);
+      if (!m) return;
+      if (m[1] < cut) { old[name] = null; return; }
+      var o = parseHealth(files[name].content), k = o.date || m[1];
+      if (o.steps === undefined && o.active === undefined && o.resting === undefined) return;
+      var dd = mut(k), prev = dd.act || {};
+      if (prev.lock) return;
+      var next = Object.assign({}, prev, { src: 'health', at: when });
+      ['steps', 'active', 'resting'].forEach(function (x) { if (o[x] !== undefined) next[x] = o[x]; });
+      if (prev.steps !== next.steps || prev.active !== next.active || prev.resting !== next.resting || prev.src !== 'health') { dd.act = next; touch('d-' + k); changed++; }
+    });
+    cfg = healthCfg(); cfg.last = Date.now(); cfg.err = ''; writeLS(HEALTH_KEY, cfg);
+    if (Object.keys(old).length) ghFetch(tok, '/gists/' + cfg.id, { method: 'PATCH', body: { files: old } }).catch(function () {});
+    healthBusy = false;
+    if (loud) toast(changed ? 'Apple Health numbers updated' : 'No new Apple Health numbers yet');
+    if (!A && (S.tab === 'energy' || S.tab === 'settings')) softRender();
+    return changed > 0;
+  }, function (e) {
+    healthBusy = false;
+    cfg = healthCfg(); cfg.err = e && e.status === 404 ? 'The Apple Health file is gone from GitHub. Turn sync off and set it up again.' : ghErr(e); writeLS(HEALTH_KEY, cfg);
+    if (loud) toast(cfg.err);
+    if (!A && (S.tab === 'energy' || S.tab === 'settings')) softRender();
+    return false;
+  });
+}
+function setupHealth() {
+  var tok = gistCfg().token;
+  if (!tok) { toast('Connect Automatic GitHub Backup first.'); return; }
+  if (navigator.onLine === false) { toast('Set this up while you have a connection.'); return; }
+  S.healthBusy = true; renderMain();
+  ghFetch(tok, '/gists?per_page=100').then(function (list) {
+    var g = (list || []).filter(function (x) { return x.files && x.files[HEALTH_MARK]; })[0];
+    if (g) return g.id;
+    var files = {}; files[HEALTH_MARK] = { content: 'Apple Health numbers sent by the Macro Log Shortcut. Macro Log reads these files and removes ones older than 3 weeks.' };
+    return ghFetch(tok, '/gists', { method: 'POST', body: { description: HEALTH_DESC, public: false, files: files } }).then(function (g2) { return g2.id; });
+  }).then(function (id) {
+    writeLS(HEALTH_KEY, { id: id, last: 0, err: '' }); S.healthBusy = false; S.setOpen.energy = true; S.healthSteps = true; renderMain();
+    toast('Ready. Now build the Shortcut with the steps below.'); pullHealth(true);
+  }, function (e) { S.healthBusy = false; renderMain(); toast(ghErr(e)); });
+}
+function shortcutUrl() { return 'shortcuts://run-shortcut?name=' + encodeURIComponent(S.settings.shortcutName || 'Macro Log Health'); }
+/* the Shortcut runs, saves to GitHub, then the person comes back here: check again a couple of times */
+function syncTapped() { S.syncWait = Date.now(); }
+function afterReturn() {
+  if (!healthCfg().id) return;
+  if (S.syncWait && Date.now() - S.syncWait < 10 * 60000) {
+    S.syncWait = 0;
+    pullHealth(true, true).then(function (ch) { if (!ch) setTimeout(function () { pullHealth(true, false); }, 5000); });
+  } else pullHealth(false);
+}
+function syncButton(cls) {
+  return h('a', { class: 'btn ' + (cls || 'primary'), href: shortcutUrl(), onclick: syncTapped }, icon(ICONS.heart), 'Sync Steps');
+}
+
+function energyChart(keys) {
+  var W = 340, H = 176, L = 40, R = 6, T = 12, B = 22, iw = W - L - R, ih = H - T - B, n = keys.length;
+  var data = keys.map(function (k) { var b = burnFor(k); return { k: k, burn: b.ok ? b.total : 0, eat: b.eaten }; });
+  var max = Math.ceil(Math.max.apply(null, [1000].concat(data.map(function (x) { return Math.max(x.burn, x.eat); }))) / 500) * 500;
+  function y(v) { return T + ih * (1 - v / max); }
+  var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart', role: 'img', 'aria-label': 'Estimated burn compared with calories eaten for each day' });
+  [0, max / 2, max].forEach(function (v, i) { svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: i === 0 ? 'axis' : 'gridl' }), txt(L - 5, y(v) + 3, fmt(v), 'end')); });
+  var step = iw / n, bw = Math.max(2, Math.min(12, step * 0.32)), every = n <= 7 ? 1 : Math.ceil(n / 6);
+  data.forEach(function (x, i) {
+    var cx = L + step * i + step / 2;
+    if (x.burn > 0) svg.append(s('rect', { x: cx - bw - 1, y: y(x.burn), width: bw, height: y(0) - y(x.burn), rx: 1.5, class: 'bburn' }));
+    if (x.eat > 0) svg.append(s('rect', { x: cx + 1, y: y(x.eat), width: bw, height: y(0) - y(x.eat), rx: 1.5, class: 'beat' }));
+    if ((n - 1 - i) % every === 0) svg.append(txt(Math.min(Math.max(cx, L + 10), W - R - 10), H - 6, xLabel(x.k, n), 'middle'));
+  });
+  return svg;
+}
+function viewEnergy() {
+  var k = S.date, b = burnFor(k), isToday = k === todayKey(), st = S.settings, miss = profileMissing(), cfg = healthCfg(), linked = !!(cfg.id && gistCfg().token);
+  var act = b.act, max = Math.max(1, b.total);
+  var hero = h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('energy', '--over', isToday ? 'Estimated Burn Today' : 'Estimated Burn'), h('span', { class: 'sub' }, 'Full Day')),
+    b.ok ? h('div', { class: 'burnhero' }, h('div', { class: 'big num' }, fmt(b.total)), h('span', { class: 'sub' }, 'kcal')) : null,
+    b.ok ? h('div', { class: 'stackbar', 'aria-hidden': 'true' }, b.parts.filter(function (x) { return x.kcal > 0; }).map(function (x) { return h('i', { style: 'width:' + (x.kcal / max * 100) + '%;background:var(' + x.col + ')' }); })) : null,
+    b.ok ? h('div', { class: 'parts' }, b.parts.map(function (x) {
+      return h('div', { class: 'part', style: '--col:var(' + x.col + ')' }, h('span', { class: 'pn' }, x.name, h('small', null, x.note)), h('span', { class: 'pv num' }, (x.kcal < 0 ? '\u2212' : '') + fmt(Math.abs(x.kcal)) + ' kcal'));
+    })) : h('div', { class: 'form' },
+      h('p', { class: 'note' }, 'To estimate your burn, add your ' + miss.map(function (m) { return m === 'weight' ? 'weight (weigh in or add a day 1 weight)' : m; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'),
+      h('button', { class: 'btn primary', type: 'button', style: 'align-self:flex-start', onclick: function () { go('settings'); S.setOpen.energy = true; renderMain(); setTimeout(function () { var el = $('#energy-sec'); if (el) el.scrollIntoView(); }, 30); } }, 'Add in Settings')),
+    hint('energy', 'Resting burn comes from the Mifflin-St Jeor formula, which uses your sex, age, height and latest weight. ' + (st.useHealthActive ? 'When Apple Health sends active energy, it replaces the walking and gym estimates so nothing is counted twice. ' : '') + 'It\u2019s an estimate: if your weight trend disagrees with it over a few weeks, nudge Fine-Tune in Settings.', 'margin-top:10px'));
+
+  var net = b.eaten - b.total, g = dayGoals(k);
+  var balance = b.ok ? h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('target', '--ok', 'Balance'), h('span', { class: 'sub num' }, fmt(b.eaten) + ' Eaten \u2212 ' + fmt(b.total) + ' Burned')),
+    b.logged ? h('div', { class: 'brow' }, h('div', { class: 'bal num ' + (net <= 0 ? 'def' : 'sur') }, fmt(Math.abs(net)) + ' kcal'), h('span', { class: 'sub' }, net <= 0 ? (isToday ? 'Deficit So Far' : 'Deficit') : (isToday ? 'Surplus So Far' : 'Surplus')))
+      : h('p', { class: 'hint' }, 'Nothing logged ' + (isToday ? 'yet today.' : 'this day.')),
+    h('p', { class: 'sub num', style: 'margin-top:8px' }, 'Your calorie target of ' + fmt(g.kcal) + ' is ' + fmt(Math.abs(b.total - g.kcal)) + ' kcal ' + (g.kcal <= b.total ? 'below' : 'above') + ' this burn' + (Math.abs(b.total - g.kcal) >= 50 ? ', about ' + g1(r1(Math.abs(b.total - g.kcal) * 7 / 3500)) + ' lb a week of ' + (g.kcal <= b.total ? 'loss' : 'gain') + ' if you hit it.' : '.'))) : null;
+
+  var actCard = h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('steps', '--ok', 'Activity'), h('span', { class: 'sub' }, act.src === 'health' ? 'Apple Health' + (act.at ? ', ' + whenText(act.at) : '') : act.src === 'manual' ? 'Entered by You' : 'Not Added Yet')),
+    h('div', { class: 'wstats' },
+      h('div', { class: 'wstat' }, h('span', null, 'Steps'), h('b', { class: 'num' }, act.steps > 0 ? fmt(act.steps) : '\u2014')),
+      h('div', { class: 'wstat' }, h('span', null, 'Active kcal'), h('b', { class: 'num' }, act.active > 0 ? fmt(act.active) : '\u2014')),
+      h('div', { class: 'wstat' }, h('span', null, 'Other kcal'), h('b', { class: 'num' }, act.extra > 0 ? fmt(act.extra) : '\u2014'))),
+    h('div', { class: 'btnrow' },
+      linked && isToday ? syncButton('primary') : null,
+      h('button', { class: 'btn' + (linked && isToday ? '' : ' primary'), type: 'button', onclick: function () { if (canWrite()) openActivity(k); } }, 'Enter by Hand')),
+    linked ? (cfg.err ? h('p', { class: 'err', style: 'margin-top:8px' }, cfg.err) : null)
+      : hint('energy', 'Type steps in by hand, or set up Apple Health sync in Settings under Energy and Apple Health so steps come in on their own.', 'margin-top:8px'));
+
+  var keys = []; for (var i = 6; i >= 0; i--) keys.push(addDays(todayKey(), -i));
+  var done = keys.filter(function (x) { return x < todayKey() && (day(x).entries || []).length && burnFor(x).ok; });
+  var avgBurn = 0, avgEat = 0;
+  done.forEach(function (x) { var bb = burnFor(x); avgBurn += bb.total; avgEat += bb.eaten; });
+  if (done.length) { avgBurn /= done.length; avgEat /= done.length; }
+  var pace = done.length ? (avgEat - avgBurn) * 7 / 3500 : 0;
+  var week = h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('bars', '--accent', 'Last 7 Days'), h('span', { class: 'sub num' }, done.length ? plural(done.length, 'Full Day') : 'No Full Days Yet')),
+    done.length ? h('div', { class: 'wstats' },
+      h('div', { class: 'wstat' }, h('span', null, 'Avg Burn'), h('b', { class: 'num' }, fmt(avgBurn))),
+      h('div', { class: 'wstat' }, h('span', null, 'Avg Eaten'), h('b', { class: 'num' }, fmt(avgEat))),
+      h('div', { class: 'wstat' }, h('span', null, 'Pace / Week'), h('b', { class: 'num' + (pace < 0 ? ' down' : '') }, (st.wUnit === 'kg' ? signed(pace / LB_PER_KG) + ' kg' : signed(pace) + ' lb')))) : null,
+    energyChart(keys),
+    h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--accent)' }), 'Estimated Burn'), h('span', null, h('i', { style: 'background:var(--ink)' }), 'Eaten')),
+    hint('energy', 'Pace is the average daily balance of finished days with food logged, times 7, at about 3,500 kcal per pound.', 'margin-top:8px'));
+
+  return h('div', { class: 'stack' }, dayHead(k), hero, balance, actCard, week);
+}
+function openActivity(k) { var a = day(k).act || {}; A = { view: 'activity', k: k, steps: a.steps > 0 ? String(a.steps) : '', active: a.active > 0 ? String(a.active) : '', extra: a.extra > 0 ? String(a.extra) : '' }; renderSheet(); }
+function activityView() {
+  var k = A.k, a = day(k).act || {};
+  function f(label, key, ph) { return h('label', { class: 'fld' }, h('span', null, label), numIn({ value: A[key], placeholder: ph, oninput: function (e) { A[key] = e.target.value; } })); }
+  function save() {
+    if (!canWrite()) return;
+    var dd = mut(k), prev = dd.act || {}, steps = Math.round(num(A.steps)), active = Math.round(num(A.active)), extra = Math.round(num(A.extra));
+    var next = Object.assign({}, prev, { steps: steps > 0 ? steps : 0, active: active > 0 ? active : 0, extra: extra > 0 ? extra : 0 });
+    var healthSame = prev.src === 'health' && next.steps === (prev.steps || 0) && next.active === (prev.active || 0);
+    if (!healthSame) { next.src = 'manual'; next.at = Date.now(); next.lock = prev.src === 'health' || !!prev.lock || !!healthCfg().id; }
+    dd.act = next; touch('d-' + k); closeSheet(); renderMain(); toast('Activity saved');
+  }
+  return h('div', { class: 'form' },
+    h('p', { class: 'hint' }, fullDate(k)),
+    f('Steps', 'steps', 'e.g. 8500'),
+    f('Active Energy, kcal (Optional)', 'active', 'From a watch or app'),
+    f('Other Activity, kcal (Optional)', 'extra', 'e.g. 300 for a hike'),
+    hint('energy', 'Active energy replaces the walking and gym estimates for the day, since a watch already counts those. Other activity is added on top.'),
+    a.lock ? h('p', { class: 'note' }, 'Apple Health won\u2019t change this day while your own numbers are in.') : null,
+    h('div', { class: 'btnrow' },
+      h('button', { class: 'btn primary', type: 'button', onclick: save }, 'Save Activity'),
+      a.lock ? h('button', { class: 'btn', type: 'button', onclick: function () { var dd = mut(k); dd.act = Object.assign({}, dd.act, { lock: false }); touch('d-' + k); closeSheet(); pullHealth(true, true); renderMain(); } }, 'Use Apple Health Again') : null));
+}
+function energySettings() {
+  var st = S.settings, cfg = healthCfg(), tok = gistCfg().token, metric = st.wUnit === 'kg';
+  var totIn = st.heightCm ? Math.round(st.heightCm / 2.54) : 0;
+  function setFtIn() { var tot = num($('#ht-ft').value) * 12 + num($('#ht-in').value); st.heightCm = tot >= 36 && tot <= 96 ? r1(tot * 2.54) : null; saveSettings(700); }
+  var heightFld = metric ? h('label', { class: 'fld' }, h('span', null, 'Height, cm'), numIn({ id: 'ht-cm', value: st.heightCm ? String(Math.round(st.heightCm)) : '', placeholder: 'e.g. 178', oninput: function (e) { var v = num(e.target.value); st.heightCm = v >= 90 && v <= 250 ? v : null; saveSettings(700); } }))
+    : h('div', { class: 'fld' }, h('span', null, 'Height'), h('div', { class: 'row2' },
+      h('label', { class: 'fld' }, h('span', { class: 'sub' }, 'Feet'), numIn({ id: 'ht-ft', value: totIn ? String(Math.floor(totIn / 12)) : '', placeholder: 'e.g. 5', oninput: setFtIn })),
+      h('label', { class: 'fld' }, h('span', { class: 'sub' }, 'Inches'), numIn({ id: 'ht-in', value: totIn ? String(totIn % 12) : '', placeholder: 'e.g. 10', oninput: setFtIn }))));
+  var health;
+  if (!tok) health = [h('p', { class: 'note' }, 'Apple Health sync uses your GitHub connection. Turn on Automatic GitHub Backup under Backup and Offline first, then come back here.')];
+  else if (!cfg.id) health = [hint('burn', 'A web app can\u2019t read Apple Health directly. Instead, a Shortcut on your iPhone reads your steps and active energy, saves them to a secret file in your GitHub account, and Macro Log picks them up.'),
+    h('button', { class: 'btn primary', type: 'button', style: 'align-self:flex-start', disabled: S.healthBusy, onclick: setupHealth }, S.healthBusy ? 'Setting Up\u2026' : 'Set Up Apple Health Sync')];
+  else {
+    var steps = h('details', { class: 'more', open: !!S.healthSteps, ontoggle: function () { S.healthSteps = steps.open; } },
+      h('summary', null, 'Shortcut Setup Steps'),
+      h('div', { class: 'inner' },
+        h('ol', { class: 'steps' },
+          h('li', null, 'Open the Shortcuts app, tap +, and name the shortcut exactly ', h('b', null, st.shortcutName), '.'),
+          h('li', null, 'Add ', h('b', null, 'Find Health Samples'), '. Set the type to ', h('b', null, 'Steps'), ', tap Add Filter, and set it to ', h('b', null, 'Start Date is Today'), '.'),
+          h('li', null, 'Add ', h('b', null, 'Calculate Statistics'), ' and pick ', h('b', null, 'Sum'), '. Then add ', h('b', null, 'Set Variable'), ' and name it ', h('b', null, 'Steps'), '.'),
+          h('li', null, 'Do steps 2 and 3 again for ', h('b', null, 'Active Energy'), ' (variable ', h('b', null, 'Active'), ') and ', h('b', null, 'Resting Energy'), ' (variable ', h('b', null, 'Resting'), '). These matter most with an Apple Watch. To send only steps, skip them and delete those words in step 5.'),
+          h('li', null, 'Add ', h('b', null, 'Format Date'), '. Set it to Current Date, Date Format ', h('b', null, 'Custom'), ', and type ', h('code', null, 'yyyy-MM-dd'), '.'),
+          h('li', null, 'Add ', h('b', null, 'Text'), '. Tap Copy Request Text below and paste it in. Then swap each capital word for its variable: both ', h('b', null, 'DATE'), 's for Formatted Date, and ', h('b', null, 'STEPS'), ', ', h('b', null, 'ACTIVE'), ' and ', h('b', null, 'RESTING'), ' for your variables. Select the word, delete it, and pick the variable from the bar above the keyboard.'),
+          h('li', null, 'Add ', h('b', null, 'Get Contents of URL'), '. Paste the address from Copy GitHub Address. Tap the arrow to show more and set Method to ', h('b', null, 'PATCH'), '.'),
+          h('li', null, 'Under Headers, add ', h('b', null, 'Authorization'), ' with the value from Copy Token Header, and ', h('b', null, 'Content-Type'), ' with ', h('code', null, 'application/json'), '. Set Request Body to ', h('b', null, 'File'), ' and pick the Text from step 6.'),
+          h('li', null, 'Tap the play button. Allow access to Health and to api.github.com when asked. Then come back and tap Check for New Numbers.')),
+        h('div', { class: 'btnrow' },
+          h('button', { class: 'btn small', type: 'button', onclick: function () { copyText(REQ_TEXT, 'Request text copied'); } }, 'Copy Request Text'),
+          h('button', { class: 'btn small', type: 'button', onclick: function () { copyText('https://api.github.com/gists/' + cfg.id, 'GitHub address copied'); } }, 'Copy GitHub Address'),
+          h('button', { class: 'btn small', type: 'button', onclick: function () { copyText('Bearer ' + gistCfg().token, 'Token header copied'); } }, 'Copy Token Header')),
+        h('code', { class: 'codebox' }, REQ_TEXT),
+        h('p', { class: 'sub', style: 'margin-top:6px' }, h('b', null, 'Run it on its own: '), 'in Shortcuts, tap Automation, then +, then Time of Day. Pick a time, choose Daily and Run Immediately, then pick this shortcut. Add one for each time you want, such as noon, 5 PM and 9 PM.'),
+        h('p', { class: 'sub' }, 'iPhone locks Health data while the phone is locked, so a timed run can fail then. Pick times you\u2019re usually on your phone, or tap Sync Steps on the Energy tab.')));
+    health = [
+      h('p', { class: 'note' }, cfg.last ? 'On. Last checked ' + whenText(cfg.last) + '.' : 'On. Build the Shortcut below, run it once, then check for numbers.'),
+      cfg.err ? h('p', { class: 'err' }, cfg.err) : null,
+      h('div', { class: 'btnrow' },
+        syncButton('primary'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { pullHealth(true, true); } }, 'Check for New Numbers')),
+      h('label', { class: 'fld' }, h('span', null, 'Shortcut Name'), h('input', { type: 'text', class: 'tin', id: 'sc-name', autocomplete: 'off', value: st.shortcutName, oninput: function (e) { var v = e.target.value.trim(); if (v) { st.shortcutName = v.slice(0, 60); saveSettings(700); } } })),
+      steps,
+      confirmBtn('Turn Off Apple Health Sync', 'btn danger', function () { writeLS(HEALTH_KEY, {}); renderMain(); toast('Apple Health sync turned off. Numbers already in stay.'); })];
+  }
+  var sec = secBox('energy', 'Energy and Apple Health',
+    hint('burn', 'These feed the Energy tab\u2019s burn estimate. Weight comes from your latest weigh-in, or your day 1 weight.'),
+    h('div', { class: 'fld' }, h('span', null, 'Sex (for the Formula)'),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Sex' }, [['male', 'Male'], ['female', 'Female']].map(function (x) {
+        return h('button', { type: 'button', 'aria-pressed': st.sex === x[0] ? 'true' : 'false', onclick: function () { st.sex = x[0]; saveSettings(0); renderMain(); } }, x[1]);
+      }))),
+    h('div', { class: 'row2' },
+      h('label', { class: 'fld' }, h('span', null, 'Age'), numIn({ id: 'age-in', value: st.birthYear ? String(new Date().getFullYear() - st.birthYear) : '', placeholder: 'e.g. 28',
+        oninput: function (e) { var v = Math.round(num(e.target.value)); st.birthYear = v >= 13 && v <= 100 ? new Date().getFullYear() - v : null; saveSettings(700); } })),
+      h('label', { class: 'fld' }, h('span', null, 'Gym Session, kcal'), numIn({ id: 'gym-burn', value: String(st.gymBurn), placeholder: '250',
+        oninput: function (e) { if (e.target.value.trim() === '') return; st.gymBurn = Math.max(0, Math.round(num(e.target.value))); saveSettings(700); } }))),
+    heightFld,
+    hint('burn', 'Gym Session is added on days you check the gym box, unless Apple Health sends active energy for that day.'),
+    h('label', { class: 'switch' }, h('span', null, 'Use Apple Health Active Energy'), h('input', { type: 'checkbox', checked: st.useHealthActive, onchange: function (e) { st.useHealthActive = e.target.checked; saveSettings(0); } })),
+    h('label', { class: 'switch' }, h('span', null, 'Count Digestion (10% of Food)'), h('input', { type: 'checkbox', checked: st.tef, onchange: function (e) { st.tef = e.target.checked; saveSettings(0); } })),
+    h('label', { class: 'fld' }, h('span', null, 'Fine-Tune Estimate, % (\u221240 to 40)'), numIn({ id: 'burn-adj', min: '-40', value: st.burnAdj ? String(st.burnAdj) : '', placeholder: '0',
+      oninput: function (e) { var v = Math.round(num(e.target.value)); if (v >= -40 && v <= 40) { st.burnAdj = v; saveSettings(700); } } })),
+    hint('burn', 'If you hold steady on fewer calories than the estimate says you burn, lower this. If you lose faster than expected, raise it.'),
+    h('div', { class: 'fld' }, h('span', null, 'Apple Health'), health));
+  sec.id = 'energy-sec';
+  return sec;
 }
 
 /* ---------- settings ---------- */
@@ -1507,7 +1990,7 @@ function listEditor(o) {
     h('div', { class: 'addrow' }, addIn, h('button', { class: 'btn', type: 'button', onclick: addIt }, o.addBtn || 'Add')));
 }
 var SEC_ICON = { targets: ['target', '--accent'], bank: ['wallet', '--c'], journey: ['flag', '--ok'], meals: ['foods', '--f'], gym: ['dumbbell', '--ok'], calendar: ['calendar', '--p'],
-  nutrients: ['pill', '--n'], food: ['search', '--c'], look: ['palette', '--f'], backup: ['cloud', '--water'] };
+  nutrients: ['pill', '--n'], food: ['search', '--c'], look: ['palette', '--f'], backup: ['cloud', '--water'], help: ['help', '--p'], energy: ['energy', '--over'] };
 function secBox(id, title) {
   var kids = Array.prototype.slice.call(arguments, 2);
   var det = h('details', { class: 'card setdet', open: !!S.setOpen[id], ontoggle: function () { S.setOpen[id] = det.open; } },
@@ -1569,16 +2052,18 @@ function viewSettings() {
   var macroFields = h('div', { class: 'row3' }, gfld('Protein g', 'p'), gfld('Carbs g', 'c'), gfld('Fat g', 'f'));
   var goalsSec = secBox('targets', 'Daily Targets',
     h('div', { class: 'fld' }, h('span', null, 'Target Preset'), presetChips),
-    h('p', { class: 'hint' }, ap ? 'Changes below also update your ' + (ap.name || 'preset') + ' preset.' : 'No preset selected. Save these targets as a preset under Manage Presets.'),
+    hint('targets', ap ? 'Changes below also update your ' + (ap.name || 'preset') + ' preset.' : 'No preset selected. Save these targets as a preset under Manage Presets.'),
     gfld('Calories', 'kcal'),
     macroFields,
     sum,
-    h('p', { class: 'hint' }, 'The macro marked auto fills in to match your calorie target. It is whichever one you changed least recently.'),
+    hint('targets', 'The macro marked auto fills in to match your calorie target. It is whichever one you changed least recently.'),
+    h('label', { class: 'switch' }, h('span', null, 'Count Net Carbs (Carbs Minus Fiber)'), h('input', { type: 'checkbox', id: 'net-carbs', checked: st.netCarbs, onchange: function (e) { st.netCarbs = e.target.checked; saveSettings(0); renderMain(); } })),
+    hint('targets', st.netCarbs ? 'Carbs now show as net carbs everywhere, and your carb target is compared with net carbs. Foods without fiber listed count all their carbs. Calories don’t change.' : 'Turn on to subtract fiber from carbs across the app. Your carb target then counts net carbs.'),
     (function () {
       var det = h('details', { class: 'more', open: S.presetOpen, ontoggle: function () { S.presetOpen = det.open; } },
         h('summary', null, 'Manage Presets'),
         h('div', { class: 'inner' },
-          h('p', { class: 'hint' }, 'Rename, reorder or remove presets. Adding one saves your current targets under that name.'),
+          hint('targets', 'Rename, reorder or remove presets. Adding one saves your current targets under that name.'),
           listEditor({
             items: st.presets.map(function (p) { return p.name; }), ph: 'e.g. Recomp', addLabel: 'New preset name', addBtn: 'Save', minOne: false, emptyText: 'No presets yet.',
             rename: function (i, v) { st.presets[i].name = v; saveSettings(700); },
@@ -1592,7 +2077,7 @@ function viewSettings() {
     h('label', { class: 'fld' }, h('span', null, 'Water Quick-Add Amounts, fl oz (Up to 3, Separated by Commas)'),
       h('input', { type: 'text', id: 'water-steps', autocomplete: 'off', value: st.waterSteps.join(', '), placeholder: 'e.g. 1, 8, 16',
         oninput: function (e) { var v = e.target.value.split(/[,\s]+/).map(num).filter(function (x) { return x > 0; }).slice(0, 3).sort(function (a, b) { return a - b; }); if (v.length) { st.waterSteps = v; saveSettings(700); } } })),
-    h('p', { class: 'hint' }, 'Changes save as you type.'));
+    hint('targets', 'Changes save as you type.'));
   upd();
 
   var journeySec = secBox('journey', 'Your Journey',
@@ -1608,10 +2093,11 @@ function viewSettings() {
     h('div', { class: 'fld' }, h('span', null, 'Weight Unit'),
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Weight Unit' }, ['lb', 'kg'].map(function (u) {
         return h('button', { type: 'button', 'aria-pressed': unit === u ? 'true' : 'false', onclick: function () { st.wUnit = u; saveSettings(0); renderMain(); } }, u);
-      }))));
+      }))),
+    hint('journey', 'Day 1 sets the day count on Today. Your weigh-ins and target weight feed the weight chart on Progress and the burn estimate on Energy.'));
 
   var mealsSec = secBox('meals', 'Meals',
-    h('p', { class: 'hint' }, 'Rename, reorder or add meals such as Pre-workout. Removing a meal keeps its logged food, shown under Other.'),
+    hint('meals', 'Rename, reorder or add meals such as Pre-workout. Removing a meal keeps its logged food, shown under Other.'),
     listEditor({
       items: st.meals.map(function (m) { return m.name; }), ph: 'e.g. Pre-workout', addLabel: 'New meal name', minOne: true, emptyText: '',
       rename: function (i, v) { st.meals[i].name = v; saveSettings(700); },
@@ -1621,7 +2107,7 @@ function viewSettings() {
     }));
 
   var gymSec = secBox('gym', 'Gym Days',
-    h('p', { class: 'hint' }, 'These appear in the gym dropdown on Today.'),
+    hint('gym', 'These appear in the gym dropdown on Today.'),
     listEditor({
       items: st.gymTypes, ph: 'e.g. Arms', addLabel: 'New gym day', minOne: false, emptyText: 'No gym days yet.',
       rename: function (i, v) { st.gymTypes[i] = v; saveSettings(700); },
@@ -1631,45 +2117,62 @@ function viewSettings() {
     }));
 
   var calSec = secBox('calendar', 'Calendar',
-    h('p', { class: 'hint' }, 'Pick what each day on the calendar shows.'),
+    h('div', { class: 'fld' }, h('span', null, 'Week Starts On'),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Week starts on' }, [[0, 'Sunday'], [1, 'Monday']].map(function (w) {
+        return h('button', { type: 'button', 'aria-pressed': st.weekStart === w[0] ? 'true' : 'false', onclick: function () { st.weekStart = w[0]; saveSettings(0); renderMain(); } }, w[1]);
+      }))),
+    hint('calset', 'Pick what each day on the calendar shows. Switch between month and week view at the top of the Calendar tab.'),
     h('div', { class: 'calopt' }, CAL_ITEMS.map(function (c) {
       return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.calItems.indexOf(c[0]) >= 0, onchange: function (e) {
         st.calItems = CAL_ITEMS.map(function (x) { return x[0]; }).filter(function (k) { return k === c[0] ? e.target.checked : st.calItems.indexOf(k) >= 0; });
         saveSettings(300);
-      } }), h('span', { class: 'sym lg none', 'aria-hidden': 'true' }, symIcon(c[0])), c[2]);
+      } }), h('span', { class: 'sym lg none', 'aria-hidden': 'true' }, symIcon(c[0])), c[0] === 'c' ? carbName() : c[2]);
     })),
     h('label', { class: 'fld' }, h('span', null, 'Counts as Met Within This % of a Target'),
       numIn({ id: 'cal-margin', value: String(st.margin), oninput: function (e) { var v = num(e.target.value); if (v >= 1 && v <= 50) { st.margin = v; saveSettings(700); } } })));
 
   var bankSec = secBox('bank', 'Calorie Bank',
-    h('p', { class: 'hint' }, 'Unused calories add to the bank and extra calories come out of it. Pick how often it goes back to zero.'),
+    hint('bank', 'Unused calories add to the bank and extra calories come out of it. Pick how often it goes back to zero.'),
     h('div', { class: 'fld' }, h('span', null, 'Resets'),
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Bank resets' }, [['weekly', 'Weekly'], ['biweekly', 'Every 2 Weeks'], ['monthly', 'Monthly'], ['never', 'Never']].map(function (f) {
         return h('button', { type: 'button', 'aria-pressed': st.bankFreq === f[0] ? 'true' : 'false', onclick: function () { st.bankFreq = f[0]; saveSettings(0); renderMain(); } }, f[1]);
       }))),
-    st.bankFreq === 'never' ? h('p', { class: 'hint' }, 'The bank keeps running from day 1.') :
+    st.bankFreq === 'never' ? hint('bank', 'The bank keeps running from day 1.') :
       h('label', { class: 'fld' }, h('span', null, st.bankFreq === 'monthly' ? 'Reset on Day of the Month' : 'Reset Day'),
         h('select', { class: 'sel fit', id: 'bank-day', onchange: function (e) { if (st.bankFreq === 'monthly') st.bankDom = num(e.target.value); else st.bankDow = num(e.target.value); saveSettings(0); renderMain(); } },
           st.bankFreq === 'monthly' ? Array.from({ length: 28 }, function (_, i) { return h('option', { value: String(i + 1), selected: st.bankDom === i + 1 }, String(i + 1)); })
             : DOWS.map(function (dn, i) { return h('option', { value: String(i), selected: st.bankDow === i }, dn); }))),
-    st.bankFreq !== 'never' ? h('p', { class: 'hint' }, 'Current period started ' + shortDate(bankStart(todayKey())) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null,
+    st.bankFreq !== 'never' ? hint('bank', 'Current period started ' + shortDate(bankStart(todayKey())) + ' and resets ' + shortDate(nextReset(todayKey())) + '. Days with nothing logged are skipped. Monthly resets go up to the 28th so every month has the day.') : null,
     h('div', { class: 'fld' }, h('span', null, 'Reset Now'),
-      h('p', { class: 'hint' }, 'Sets the bank to zero now. Today still counts once the day ends. Your logs aren\u2019t changed.'),
+      hint('bank', 'Sets the bank to zero now. Today still counts once the day ends. Your logs aren\u2019t changed.'),
       confirmBtn('Reset Bank Now', 'btn', resetBank)));
 
   var lookSec = secBox('look', 'Color Scheme',
-    h('div', { class: 'fld' }, h('span', null, 'Appearance'),
-      h('div', { class: 'seg', role: 'group', 'aria-label': 'Appearance' }, [['system', 'Match Phone'], ['light', 'Light'], ['grey', 'Grey'], ['dark', 'Dark']].map(function (m) {
-        return h('button', { type: 'button', 'aria-pressed': st.themeMode === m[0] ? 'true' : 'false', onclick: function () { st.themeMode = m[0]; applyTheme(); saveSettings(0); renderMain(); } }, m[1]);
+    h('div', { class: 'fld' }, h('span', null, 'Appearance: ' + (THEMES.filter(function (t) { return t[0] === st.themeMode; })[0] || THEMES[0])[1]),
+      h('div', { class: 'themegrid', role: 'group', 'aria-label': 'Appearance' }, THEMES.map(function (m) {
+        return h('button', { class: 'thm', type: 'button', 'aria-pressed': st.themeMode === m[0] ? 'true' : 'false', onclick: function () { st.themeMode = m[0]; applyTheme(); saveSettings(0); renderMain(); } },
+          h('span', { class: 'tv' + (m[0] === 'system' ? ' sys' : ''), style: m[2] ? '--tb:' + m[2] + ';--ts:' + m[3] : null, 'aria-hidden': 'true' }, m[0] === 'system' ? null : [h('i'), h('b')]),
+          h('span', null, m[0] === 'system' ? 'Auto' : m[1]));
       }))),
     h('div', { class: 'fld' }, h('span', null, 'Accent Color: ' + (ACCENTS[st.accent] || ACCENTS.blue)[0]),
       h('div', { class: 'swatches', role: 'group', 'aria-label': 'Accent color' }, Object.keys(ACCENTS).map(function (key) {
         return h('button', { class: 'swatch', type: 'button', 'aria-label': ACCENTS[key][0], 'aria-pressed': st.accent === key ? 'true' : 'false', style: '--sw:' + ACCENTS[key][1], onclick: function () { st.accent = key; applyTheme(); saveSettings(0); renderMain(); } });
       }))),
-    h('p', { class: 'hint' }, 'The accent colors links, the day count, the water bar and the Today button. Protein, carbs and fat keep their own colors so the charts stay readable.'));
+    hint('look', 'Match Phone switches between Light and Dark with your iPhone. The accent colors links, the day count, buttons and the Today button. Protein, carbs and fat keep their own colors so the charts stay readable.'));
+
+  var helpSec = secBox('help', 'Help Text',
+    h('label', { class: 'switch' }, h('span', null, 'Show Help Text'), h('input', { type: 'checkbox', id: 'help-all', checked: st.helpAll, onchange: function (e) { st.helpAll = e.target.checked; saveSettings(0); renderMain(); } })),
+    st.helpAll ? [h('p', { class: 'hint' }, 'Turn off the explanations you no longer need. Setup steps and warnings always show.'),
+      h('div', { class: 'form', style: 'gap:0' }, HELP.map(function (x) {
+        return h('label', { class: 'switch' }, h('span', null, x[1]), h('input', { type: 'checkbox', checked: !st.helpOff[x[0]], onchange: function (e) {
+          if (e.target.checked) delete st.helpOff[x[0]]; else st.helpOff[x[0]] = true; saveSettings(300);
+        } }));
+      })),
+      h('div', { class: 'btnrow' }, h('button', { class: 'btn small', type: 'button', onclick: function () { st.helpOff = {}; saveSettings(0); renderMain(); toast('All help text on'); } }, 'Turn All Back On'))]
+      : h('p', { class: 'note' }, 'All help text is hidden. Turn this back on to pick which explanations show.'));
 
   var nutSec = secBox('nutrients', 'Vitamins and Minerals',
-    h('p', { class: 'hint' }, 'Targets start at the FDA Daily Values used on food labels. Change any of them, and tick the ones to show on Today. Sodium, saturated fat, added sugars, cholesterol and caffeine are treated as limits.'),
+    hint('nutrients', 'Targets start at the FDA Daily Values used on food labels. Change any of them, and tick the ones to show on Today. Sodium, saturated fat, added sugars, cholesterol and caffeine are treated as limits.'),
     h('div', null, GROUPS.map(function (grp) {
           return h('div', { class: 'ngroup' }, h('h4', null, grp), NUTS.filter(function (n) { return n[0] === grp; }).map(function (n) {
             var k = n[1], gv = st.ngoals[k];
@@ -1693,15 +2196,15 @@ function viewSettings() {
     })());
 
   var foodSec = secBox('food', 'Food Search',
-    h('p', { class: 'hint' }, 'Search uses the free USDA FoodData Central database for everyday foods and brand-name packaged products. Barcodes are looked up in Open Food Facts first, then the USDA list.'),
+    hint('food', 'Search uses the free USDA FoodData Central database for everyday foods and brand-name packaged products. Barcodes are looked up in Open Food Facts first, then the USDA list.'),
     h('label', { class: 'fld' }, h('span', null, 'USDA API Key (Optional)'),
       h('input', { type: 'text', class: 'tin', id: 'usda-key', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, value: st.usdaKey || '', placeholder: 'Using the shared demo key',
         oninput: function (e) { st.usdaKey = e.target.value.trim(); saveSettings(600); } })),
-    h('p', { class: 'hint' }, 'The shared demo key allows about 15 searches an hour from your connection, since each search checks everyday and packaged foods. A free personal key allows far more. It arrives by email right after you sign up.'),
+    hint('food', 'The shared demo key allows about 15 searches an hour from your connection, since each search checks everyday and packaged foods. A free personal key allows far more. It arrives by email right after you sign up.'),
     h('a', { class: 'btn', href: 'https://fdc.nal.usda.gov/api-key-signup', target: '_blank', rel: 'noopener' }, 'Get a Free USDA Key'));
 
   var backupSec = secBox('backup', 'Backup and Offline',
-    h('p', { class: 'hint' }, 'Everything is saved on this phone, and the app works with no signal. Search and barcode lookups need a connection. Export a backup every so often, and before switching phones.'),
+    hint('backup', 'Everything is saved on this phone, and the app works with no signal. Search and barcode lookups need a connection. Export a backup every so often, and before switching phones.'),
     h('div', { class: 'btnrow' },
       h('button', { class: 'btn primary', type: 'button', onclick: exportBackup }, 'Export Backup'),
       h('button', { class: 'btn', type: 'button', onclick: copyBackup }, 'Copy as Text')),
@@ -1720,11 +2223,11 @@ function viewSettings() {
           } })),
         h('textarea', { class: 'backup', id: 'import-text', placeholder: 'Or paste backup text here', 'aria-label': 'Paste backup text' }),
         h('button', { class: 'btn', type: 'button', style: 'align-self:flex-start', onclick: function () { stageImport($('#import-text').value); } }, 'Import Pasted Text'))),
-    h('p', { class: 'hint' }, 'Moving from the Claude version? Open it, go to Settings, tap Copy My Data under Sync and Offline, then paste it here.'),
+    hint('backup', 'Moving from the Claude version? Open it, go to Settings, tap Copy My Data under Sync and Offline, then paste it here.'),
     (function () {
       var snaps = readLS(SNAP_KEY, []).slice().reverse();
       return h('div', { class: 'fld' }, h('span', null, 'Daily Snapshots'),
-        h('p', { class: 'hint' }, 'The app saves a copy the first time you open it each day and keeps the last 7. They live on this phone, so they help after a mistake, not if the app is deleted.'),
+        hint('backup', 'The app saves a copy the first time you open it each day and keeps the last 7. They live on this phone, so they help after a mistake, not if the app is deleted.'),
         snaps.length ? h('ul', { class: 'list' }, snaps.map(function (sn) {
           return h('li', { class: 'food' },
             h('span', { class: 't' }, fullDate(sn.date)),
@@ -1751,9 +2254,9 @@ function viewSettings() {
           h('button', { class: 'btn', type: 'button', disabled: S.gistBusy, onclick: restoreGist }, 'Restore From GitHub'),
           h('button', { class: 'btn danger', type: 'button', onclick: function () { writeLS(GIST_KEY, {}); renderMain(); toast('GitHub backup turned off'); } }, 'Disconnect')));
     })(),
-    h('p', { class: 'hint' }, 'To install on an iPhone: open this page in Safari, tap Share, then Add to Home Screen.'));
+    hint('backup', 'To install on an iPhone: open this page in Safari, tap Share, then Add to Home Screen.'));
 
-  return h('div', { class: 'stack' }, h('div', { class: 'pagehead' }, h('h2', null, 'Settings')), goalsSec, bankSec, journeySec, mealsSec, gymSec, calSec, nutSec, foodSec, lookSec, backupSec,
+  return h('div', { class: 'stack' }, h('div', { class: 'pagehead' }, h('h2', null, 'Settings')), journeySec, goalsSec, nutSec, gymSec, mealsSec, bankSec, energySettings(), calSec, foodSec, lookSec, helpSec, backupSec,
     h('p', { class: 'ver' }, badge('foods', '--accent', true), 'Macro Log', h('b', null, 'Version ' + APP_VERSION)));
 }
 
@@ -1814,7 +2317,7 @@ function ghFetch(token, path, opts) {
   opts = opts || {};
   var headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
   if (opts.body) headers['Content-Type'] = 'application/json';
-  return fetch('https://api.github.com' + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) {
+  return fetch('https://api.github.com' + path, { method: opts.method || 'GET', headers: headers, cache: 'no-store', body: opts.body ? JSON.stringify(opts.body) : undefined }).then(function (r) {
     if (!r.ok) { var e = new Error('github ' + r.status); e.status = r.status; throw e; }
     return r.json();
   });
@@ -1940,13 +2443,13 @@ function openShare(kind, x) {
 function shareView() {
   var canShare = !!navigator.share;
   return h('div', { class: 'form' },
-    h('p', { class: 'hint' }, 'Send "' + A.name + '" to someone who uses Macro Log. It includes the serving, macros and vitamins' + (A.kind === 'm' ? ', plus every food in the meal.' : '.')),
+    hint('share', 'Send "' + A.name + '" to someone who uses Macro Log. It includes the serving, macros and vitamins' + (A.kind === 'm' ? ', plus every food in the meal.' : '.')),
     A.err ? h('p', { class: 'err' }, A.err) : null,
     A.qr ? h('div', { class: 'qrbox', 'aria-label': 'QR code for ' + A.name }, A.qr) : h('p', { class: 'hint' }, A.qrMsg),
     A.link ? h('div', { class: 'btnrow' },
       canShare ? h('button', { class: 'btn primary', type: 'button', onclick: function () { navigator.share({ title: A.name, text: 'Add "' + A.name + '" to Macro Log', url: A.link }).catch(function () {}); } }, 'Send Link') : null,
       h('button', { class: 'btn' + (canShare ? '' : ' primary'), type: 'button', onclick: function () { copyText(A.link, 'Link copied'); } }, 'Copy Link')) : null,
-    h('p', { class: 'hint' }, 'To add it, they open Macro Log, go to Foods, tap Add Shared, then scan this code or paste the link.'));
+    hint('share', 'To add it, they open Macro Log, go to Foods, tap Add Shared, then scan this code or paste the link.'));
 }
 function copyText(text, done) {
   var p; try { p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no')); } catch (e) { p = Promise.reject(e); }
@@ -2008,7 +2511,7 @@ function receiveView() {
   var pasteIn = h('input', { type: 'text', class: 'tin', id: 'share-in', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Paste the shared link', 'aria-label': 'Shared link', 'data-ekh': 'go', value: A.paste,
     oninput: function (e) { A.paste = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); receiveCode(A.paste); } } });
   return h('div', { class: 'form' },
-    h('p', { class: 'hint' }, 'Add a food or meal someone shared with you.'),
+    hint('share', 'Add a food or meal someone shared with you.'),
     A.scanning ? h('div', { class: 'scanbox' }, h('video', { id: 'scan-video', playsinline: true, muted: true, autoplay: true })) : null,
     A.scanning ? h('p', { class: 'hint', id: 'scan-msg' }, A.scanMsg) : null,
     A.scanning ? h('button', { class: 'btn', type: 'button', onclick: function () { stopScan(); renderSheet(); } }, 'Stop Camera')
@@ -2065,7 +2568,8 @@ function itemFromDraft(d) {
 }
 function baseA(o) { return Object.assign({ view: 'add', mode: 'log', tab: 'search', meal: guessMeal(), draft: blankDraft(), q: '', sq: '', results: null, busy: false, err: '', note: '', editId: null, fromPick: false, fromSaved: false, prevTab: 'search', token: 0, photoUrl: null, confirmDel: false, moreOpen: false }, o); }
 function openAdd(meal, tab, from) {
-  A = baseA({ tab: tab || 'search', meal: meal || guessMeal() });
+  A = baseA({ tab: tab || (recentFoods(1).length ? 'recent' : 'search'), meal: meal || guessMeal() });
+  if (from && from.recent) { A.draft = draftFrom(foodFromEntry(from.recent)); A.draft.amt = String(from.recent.amt || from.recent.qty || 1); A.draft.unit = from.recent.unit || 'serving'; A.fromSaved = true; A.tab = 'manual'; A.note = 'Same amount as last time. Change it if you need to.'; }
   if (from && from.food) { A.draft = draftFrom(from.food); A.draft.amt = '1'; A.draft.unit = 'serving'; A.fromSaved = true; A.tab = 'manual'; }
   if (from && from.meal) { A.draft = draftFrom(mealAsFood(from.meal)); A.fromSaved = true; A.tab = 'manual'; A.note = mealServings(from.meal) > 1 ? 'One serving of this meal prep (makes ' + fmtN(mealServings(from.meal)) + ').' : 'Totals of ' + plural(from.meal.items.length, 'food') + ' in this meal.'; }
   renderSheet(A.tab === 'search');
@@ -2096,7 +2600,7 @@ function draftQty() { return A.mode === 'log' ? (qtyOf(A.draft.amt, A.draft.unit
 function updatePreview() {
   var p = $('#preview'); if (!p || !A || !A.draft) return;
   var it = itemFromDraft(A.draft), q = draftQty();
-  p.textContent = (A.mode === 'log' ? 'You ate: ' : 'Per serving: ') + fmt(it.kcal * q) + ' kcal  ·  P ' + g1(it.p * q) + '  C ' + g1(it.c * q) + '  F ' + g1(it.f * q);
+  p.textContent = (A.mode === 'log' ? 'You ate: ' : 'Per serving: ') + fmt(it.kcal * q) + ' kcal  ·  P ' + g1(it.p * q) + '  ' + (S.settings.netCarbs ? 'NC ' : 'C ') + g1(carbsOf(it) * q) + '  F ' + g1(it.f * q);
   var box = $('#after');
   if (!box || A.mode !== 'log') return;
   var base = totals((day(S.date).entries || []).filter(function (e) { return e.id !== A.editId; })), g = dayGoals(S.date), pins = S.settings.pinned;
@@ -2104,7 +2608,7 @@ function updatePreview() {
   add(box, [h('h4', null, (A.editId ? 'Day Totals With This Entry' : 'Day Totals After Adding')),
     barRow('Calories', 'var(--ink)', base.kcal, g.kcal, 'kcal', false, false, { add: it.kcal * q }),
     barRow('Protein', 'var(--p)', base.p, g.p, 'g', false, true, { add: it.p * q }),
-    barRow('Carbs', 'var(--c)', base.c, g.c, 'g', false, true, { add: it.c * q }),
+    barRow(carbName(), 'var(--c)', carbsOf(base), g.c, 'g', false, true, { add: carbsOf(it) * q }),
     barRow('Fat', 'var(--f)', base.f, g.f, 'g', false, true, { add: it.f * q }),
     pins.length ? h('h4', null, 'Vitamins and Minerals') : null,
     pins.map(function (k) { return nutRow(k, base.n[k] || 0, { add: num(it.n[k]) * q }); })]);
@@ -2428,7 +2932,7 @@ function formView() {
     h('div', { class: 'row2' },
       field('Serving Size, g', 'grams', { ph: 'e.g. 158', after: defChanged }),
       field('Or Serving Size, ml', 'ml', { ph: 'For drinks', after: defChanged })),
-    h('p', { class: 'hint', style: 'margin-top:-6px' }, 'Leave both blank to count in servings only. The numbers below are for one serving.'),
+    hint('add', 'Leave both blank to count in servings only. The numbers below are for one serving.', 'margin-top:-6px'),
     picker ? h('div', { class: 'fld' }, h('span', null, 'How Much You Ate'), picker.el) : null,
     h('div', { class: 'kcal-row' }, field('Calories per Serving', 'kcal'), h('button', { class: 'link', type: 'button', onclick: calcKcal }, 'From Macros')),
     h('div', { class: 'row3' }, field('Protein g', 'p'), field('Carbs g', 'c'), field('Fat g', 'f')),
@@ -2452,7 +2956,7 @@ function logView() {
   var picker = amountPicker({ amt: d.amt, unit: d.unit, label: it.name, def: function () { return def; }, onChange: function (a, u) { d.amt = a; d.unit = u; updatePreview(); } });
   var fresh = A.fromPick && !A.editId && (A.prevTab === 'search' || A.prevTab === 'photo');
   return h('div', { class: 'form' },
-    A.fromPick && !A.editId ? h('button', { class: 'link', type: 'button', style: 'align-self:flex-start', onclick: function () { A.tab = A.prevTab; A.fromPick = false; A.note = ''; renderSheet(); } }, '← Back') : null,
+    A.fromPick && !A.editId ? h('button', { class: 'link', type: 'button', style: 'align-self:flex-start', onclick: function () { A.tab = A.prevTab; A.fromPick = false; A.fromSaved = false; A.note = ''; renderSheet(); } }, '← Back') : null,
     A.note ? h('p', { class: 'note' }, A.note) : null,
     h('div', { class: 'card logcard' },
       h('h3', null, it.name),
@@ -2540,10 +3044,10 @@ function mealEditView() {
   return h('div', { class: 'form' },
     h('label', { class: 'fld' }, h('span', null, 'Meal Name'), h('input', { type: 'text', id: 'meal-name', autocomplete: 'off', value: A.name, placeholder: 'e.g. Post-workout shake', oninput: function (e) { A.name = e.target.value; } })),
     h('label', { class: 'fld' }, h('span', null, 'Makes This Many Servings'), numIn({ id: 'meal-servings', value: A.servings, placeholder: '1', oninput: function (e) { A.servings = e.target.value; refreshTot(); } })),
-    h('p', { class: 'hint', style: 'margin-top:-6px' }, 'Meal prepping? Add the whole batch of ingredients and enter how many servings it makes. Logging the meal then adds one serving.'),
+    hint('mealedit', 'Meal prepping? Add the whole batch of ingredients and enter how many servings it makes. Logging the meal then adds one serving.', 'margin-top:-6px'),
     A.items.length ? h('div', { class: 'form' },
       h('div', { class: 'group-label' }, 'Foods in This Meal'),
-      h('p', { class: 'hint' }, 'Set each amount in servings, grams, ounces or cups. Swipe a food left to remove it.'),
+      hint('mealedit', 'Set each amount in servings, grams, ounces or cups. Swipe a food left to remove it.'),
       h('ul', { class: 'list' }, A.items.map(function (it, i) {
         var def = defOf(it);
         var meta = h('span', { class: 'm num' });
@@ -2605,7 +3109,7 @@ function nutrientsView() {
     h('div', { class: 'nlist' },
       barRow('Calories', 'var(--ink)', t.kcal, g.kcal, 'kcal', false, false),
       barRow('Protein', 'var(--p)', t.p, g.p, 'g', false, true),
-      barRow('Carbs', 'var(--c)', t.c, g.c, 'g', false, true),
+      barRow(carbName(), 'var(--c)', carbsOf(t), g.c, 'g', false, true),
       barRow('Fat', 'var(--f)', t.f, g.f, 'g', false, true)),
     GROUPS.map(function (grp) {
       return h('div', { class: 'card' }, h('div', { class: 'group-label', style: 'margin:0 0 10px' }, grp),
@@ -2632,7 +3136,7 @@ function searchView() {
     A.err ? h('p', { class: 'err' }, A.err) : null,
     resultGroup('Everyday Foods · USDA', A.busyU, A.errU, A.resU, 'From the USDA FoodData Central database. Check the serving size, then edit anything that looks off.'),
     resultGroup('Packaged Foods · Brands', A.busyO, A.errO, A.resO, 'From the USDA branded foods list. Check the numbers against the package.'),
-    any ? null : h('p', { class: 'hint' }, 'Search everyday foods and brand-name packaged products from the USDA FoodData Central database. Add a brand name for packaged items, like "fage greek yogurt". Pick a result to check the serving and numbers before adding.'));
+    any ? null : hint('add', 'Search everyday foods and brand-name packaged products from the USDA FoodData Central database. Add a brand name for packaged items, like "fage greek yogurt". Pick a result to check the serving and numbers before adding.'));
 }
 function photoView() {
   function pickerLabel(text, primary) {
@@ -2650,7 +3154,34 @@ function photoView() {
     !A.scanning && A.busy ? h('p', { class: 'hint' }, A.scanMsg) : null,
     A.err ? h('p', { class: 'err' }, A.err) : null,
     h('div', { class: 'fld' }, h('span', null, 'Or Type the Barcode Number'), h('div', { class: 'addrow' }, codeIn, h('button', { class: 'btn', type: 'button', disabled: A.busy, onclick: function () { lookupCode(A.code); } }, 'Look Up'))),
-    h('p', { class: 'hint' }, 'Barcodes are matched against Open Food Facts, a free crowd-sourced product database, then the USDA branded foods list. Reading a printed Nutrition Facts label or a plate of food from a photo needs an AI service, so it isn’t included.'));
+    hint('add', 'Barcodes are matched against Open Food Facts, a free crowd-sourced product database, then the USDA branded foods list. Reading a printed Nutrition Facts label or a plate of food from a photo needs an AI service, so it isn’t included.'));
+}
+function quickAdd(e, btn) {
+  if (!canWrite()) return;
+  var k = S.date, dd = mut(k), ne = Object.assign(clone(e), { id: rid(), meal: A.meal, t: Date.now() });
+  delete ne.goals;
+  dd.entries.push(ne); touchDay(k); renderMain();
+  if (btn) { btn.classList.add('done'); btn.textContent = ''; btn.append(icon(['M5 12.5l4.5 4.5L19 7.5'])); btn.setAttribute('aria-label', 'Added'); }
+  toast(e.name + ' added to ' + mealName(A.meal), { label: 'Undo', fn: function () {
+    var d2 = mut(k); d2.entries = d2.entries.filter(function (x) { return x.id !== ne.id; }); touchDay(k); renderMain();
+  } });
+}
+function recentView() {
+  var list = recentFoods(25);
+  if (!list.length) return h('div', { class: 'form' }, h('p', { class: 'hint' }, 'Foods you log show up here so you can add them again quickly.'));
+  return h('div', { class: 'form' },
+    h('div', { class: 'fld' }, h('span', null, 'Add To'), mealChips()),
+    hint('recent', 'Tap + to add one right away with the same amount as last time. Tap the food to change the amount first.'),
+    h('ul', { class: 'list' }, list.map(function (r) {
+      var e = r.e, t = totals([e]), btn;
+      btn = h('button', { class: 'qadd', type: 'button', 'aria-label': 'Add ' + e.name + ', ' + amountText(e), onclick: function () { quickAdd(e, btn); } }, icon(ICONS.plus));
+      return h('li', { class: 'recent-row' },
+        h('button', { class: 'pick', type: 'button', onclick: function () {
+          A.fromSaved = true; pickFood(foodFromEntry(e), 'Same amount as last time. Change it if you need to.', 'recent');
+          A.draft.amt = String(e.amt || e.qty || 1); A.draft.unit = e.unit || 'serving'; renderSheet();
+        } }, h('span', { class: 't' }, e.name), h('span', { class: 'k num' }, fmt(t.kcal)), h('span', { class: 'm num' }, amountText(e) + '  ·  ' + macroLine(t))),
+        btn);
+    })));
 }
 function savedView() {
   var holder = h('div', { class: 'form' });
@@ -2675,7 +3206,7 @@ function savedView() {
     holder);
 }
 function sheetTabs() {
-  var tabs = A.view === 'food' ? [['search', 'Search'], ['photo', 'Photo'], ['manual', 'Manual']] : [['search', 'Search'], ['photo', 'Photo'], ['saved', 'Saved'], ['manual', 'Manual']];
+  var tabs = A.view === 'food' ? [['search', 'Search'], ['photo', 'Photo'], ['manual', 'Manual']] : [['recent', 'Recent'], ['search', 'Search'], ['photo', 'Photo'], ['saved', 'Saved'], ['manual', 'Manual']];
   return h('div', { class: 'seg', role: 'group', 'aria-label': 'How to add' }, tabs.map(function (t) {
     return h('button', { type: 'button', 'aria-pressed': A.tab === t[0] ? 'true' : 'false', onclick: function () {
       stopScan(); A.tab = t[0]; A.err = ''; A.fromPick = false; A.note = '';
@@ -2692,12 +3223,13 @@ function renderSheet(focusSearch) {
   if (A.view === 'mealedit') { body = mealEditView(); title = A.mealId ? 'Edit Meal' : 'New Meal'; }
   else if (A.view === 'nutrients') { body = nutrientsView(); title = 'All Nutrients'; }
   else if (A.view === 'weigh') { body = weighView(); title = 'Weigh In'; }
+  else if (A.view === 'activity') { body = activityView(); title = 'Activity'; }
   else if (A.view === 'share') { body = shareView(); title = A.kind === 'm' ? 'Share Meal' : 'Share Food'; }
   else if (A.view === 'receive') { body = receiveView(); title = 'Add Shared'; }
   else if (A.view === 'food') { body = A.foodId || A.fromPick || A.tab === 'manual' ? formView() : A.tab === 'photo' ? photoView() : searchView(); title = A.foodId ? 'Edit Food' : 'New Food'; }
   else {
     title = A.editId ? 'Edit Entry' : 'Add Food';
-    body = A.editId || A.fromSaved ? logView() : A.tab === 'manual' || A.fromPick ? formView() : A.tab === 'search' ? searchView() : A.tab === 'photo' ? photoView() : savedView();
+    body = A.editId || A.fromSaved ? logView() : A.tab === 'manual' || A.fromPick ? formView() : A.tab === 'search' ? searchView() : A.tab === 'photo' ? photoView() : A.tab === 'recent' ? recentView() : savedView();
   }
   var showTabs = (A.view === 'add' && !A.editId && !A.fromPick && !(A.fromSaved && A.tab === 'manual')) || (A.view === 'food' && !A.foodId && !A.fromPick);
   var sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, onclick: function (e) { e.stopPropagation(); } },
