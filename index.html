@@ -410,6 +410,13 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .bal.def { color: var(--ok); } .bal.sur { color: var(--over); }
 .chart .bburn { fill: var(--accent); }
 .chart .beat { fill: var(--ink); opacity: 0.8; }
+.stks { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.stk { background: var(--fill); border-radius: 10px; padding: 9px 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; min-width: 0; }
+.stk .stn { display: flex; flex-direction: column; min-width: 0; }
+.stk .stn b { font-size: 22px; font-weight: 900; line-height: 1; }
+.stk .stn span { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stk .stb { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.stk.zero .stn b { color: var(--muted); }
 .recent-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
 .recent-row .pick { min-width: 0; }
 .qadd { width: 52px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
@@ -536,6 +543,7 @@ var SYM_SHAPES = {
   f: [['path', { 'fill-rule': 'evenodd', d: 'M8 .8c2.4 0 3.4 2.4 4 4.6.5 1.6 2.4 3 2.4 5.6 0 2.7-2.8 4.4-6.4 4.4s-6.4-1.7-6.4-4.4c0-2.6 1.9-4 2.4-5.6C4.6 3.2 5.6.8 8 .8zM8 7.9a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6z' }], ['circle', { cx: 8, cy: 10.7, r: 1.9 }]],
   water: [['path', { d: 'M2.6 1.5h10.8l-1.5 13H4.1z', opacity: '0.45' }], ['path', { d: 'M3.7 6.5h8.6l-.95 8H4.65z' }]],
   gym: [['rect', { x: 4.5, y: 7, width: 7, height: 2, rx: 0.5 }], ['rect', { x: 2.4, y: 3.5, width: 2.6, height: 9, rx: 0.8 }], ['rect', { x: 11, y: 3.5, width: 2.6, height: 9, rx: 0.8 }], ['rect', { x: 0.6, y: 5.5, width: 2.2, height: 5, rx: 0.6 }], ['rect', { x: 13.2, y: 5.5, width: 2.2, height: 5, rx: 0.6 }]],
+  log: [['path', { 'fill-rule': 'evenodd', d: 'M3.5 1.5h9v13h-9z M5.5 4.4h5v1.3h-5z M5.5 7.3h5v1.3h-5z M5.5 10.2h3.4v1.3H5.5z' }]],
   steps: [['path', { d: 'M5 .8c1.5 0 2.2 1.7 2.2 3.8S6.4 8.6 5 8.6 2.8 6.9 2.8 4.6 3.5.8 5 .8z' }], ['path', { d: 'M3 9.8h4l-.3 1.9a1.7 1.7 0 0 1-3.4 0z' }], ['path', { d: 'M11 3.8c1.5 0 2.2 1.7 2.2 3.8s-.8 4-2.2 4-2.2-1.7-2.2-4 .7-3.8 2.2-3.8z' }], ['path', { d: 'M9 12.8h4l-.3 1.6a1.7 1.7 0 0 1-3.4 0z' }]],
   weigh: [['path', { 'fill-rule': 'evenodd', d: 'M3.5 1.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM5 4.2h6v3.2H5z' }]]
 };
@@ -562,7 +570,7 @@ function defaultSettings() {
     waterSteps: [8], calItems: ['kcal', 'p', 'c', 'f', 'water', 'steps', 'gym'], margin: 10, set: false,
     bankFreq: 'weekly', bankDow: 1, bankDom: 1, themeMode: 'system', accent: 'blue',
     netCarbs: false, weekStart: 0, helpAll: true, helpOff: {},
-    sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health'
+    sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health', learnBurn: true, showStreaks: true
   };
 }
 
@@ -621,9 +629,10 @@ var ICONS = {
   heart: ['M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
   steps: ['M8 3c1.7 0 2.5 2 2.5 4.5S9.5 12 8 12s-2.5-2-2.5-4.5S6.3 3 8 3z', 'M5.8 14.5h4.4l-.4 2.5a2 2 0 0 1-3.6 0z', 'M16 6c1.7 0 2.5 2 2.5 4.5S17.5 15 16 15s-2.5-2-2.5-4.5S14.3 6 16 6z', 'M13.8 17.5h4.4l-.4 2.3a2 2 0 0 1-3.6 0z'],
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+  copy: ['M8 8h12v12H8z', 'M16 8V4H4v12h4'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0.6';
+var APP_VERSION = '2.1';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -752,6 +761,8 @@ function normSettings(o) {
     useHealthActive: o.useHealthActive === false ? false : true,
     gymBurn: num(o.gymBurn) >= 0 && o.gymBurn !== undefined && o.gymBurn !== null && o.gymBurn !== '' ? Math.round(num(o.gymBurn)) : d.gymBurn,
     tef: o.tef === false ? false : true,
+    learnBurn: o.learnBurn === false ? false : true,
+    showStreaks: o.showStreaks === false ? false : true,
     burnAdj: num(o.burnAdj) >= -40 && num(o.burnAdj) <= 40 ? Math.round(num(o.burnAdj)) : 0,
     shortcutName: typeof o.shortcutName === 'string' && o.shortcutName.trim() ? o.shortcutName.trim().slice(0, 60) : d.shortcutName,
     set: 'set' in o ? !!o.set : !!o.goals
@@ -763,7 +774,7 @@ function settingsBody() {
     startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, stepsAdded: true, margin: x.margin, set: x.set,
     bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey,
     netCarbs: x.netCarbs, weekStart: x.weekStart, helpAll: x.helpAll, helpOff: x.helpOff, sex: x.sex, birthYear: x.birthYear, heightCm: x.heightCm,
-    useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
+    useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, learnBurn: x.learnBurn, showStreaks: x.showStreaks, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
 }
 function blankDay(k) { return { date: k, entries: [], water: 0, weight: null, note: '', gym: { done: false, type: '' } }; }
 function day(k) { return S.days[k] || blankDay(k); }
@@ -814,7 +825,7 @@ function carbName() { return S.settings.netCarbs ? 'Net Carbs' : 'Carbs'; }
 function macroLine(t) { return 'P ' + g1(t.p) + '  ' + (S.settings.netCarbs ? 'NC ' : 'C ') + g1(carbsOf(t)) + '  F ' + g1(t.f); }
 /* help text: each one can be hidden in Settings, or all at once */
 var HELP = [['add', 'Adding Food'], ['mealedit', 'Building Meals'], ['share', 'Sharing Foods and Meals'], ['foods', 'Foods Tab Tags'], ['recent', 'Recent Foods'],
-  ['caltap', 'Calendar: Tap a Day'], ['calrules', 'Calendar: How Targets Count'], ['energy', 'Energy Tab'],
+  ['copy', 'Copying Meals and Days'], ['streaks', 'Streaks'], ['caltap', 'Calendar: Tap a Day'], ['calrules', 'Calendar: How Targets Count'], ['energy', 'Energy Tab'], ['learn', 'Energy: Learned From Your Weight'],
   ['journey', 'Settings: Your Journey'], ['targets', 'Settings: Daily Targets'], ['nutrients', 'Settings: Vitamins and Minerals'], ['gym', 'Settings: Gym Days'], ['meals', 'Settings: Meals'],
   ['bank', 'Settings: Calorie Bank'], ['burn', 'Settings: Energy and Apple Health'], ['calset', 'Settings: Calendar'], ['food', 'Settings: Food Search'], ['look', 'Settings: Color Scheme'], ['backup', 'Settings: Backup and Offline']];
 function helpOn(id) { var st = S.settings; return st.helpAll !== false && !(st.helpOff && st.helpOff[id]); }
@@ -1263,7 +1274,46 @@ function mealSection(id, name, items) {
         h('span', { class: 't' }, e.name),
         h('span', { class: 'k num' }, fmt(totals([e]).kcal)),
         h('span', { class: 'm num' }, amountText(e) + '  ·  ' + macroLine(totals([e])))), e.name, function () { removeEntry(e.id); }, 'flat');
-    })) : h('p', { class: 'empty' }, 'Nothing logged yet.'));
+    })) : h('p', { class: 'empty' }, 'Nothing logged yet.', other || !copySources('meal', id).length ? null : [' ', h('button', { class: 'link', type: 'button', onclick: function () { openCopy('meal', id); } }, 'Copy From Another Day')]));
+}
+/* earlier days that have something to copy, newest first */
+function copySources(mode, meal) {
+  var tk = todayKey(), out = [];
+  Object.keys(S.days).sort().reverse().forEach(function (k) {
+    if (out.length >= 14 || k === S.date || k > tk) return;
+    var es = (S.days[k].entries || []).filter(function (e) { return mode === 'day' || e.meal === meal; });
+    if (es.length) out.push({ k: k, es: es });
+  });
+  return out;
+}
+function dayName(k) { var tk = todayKey(); return k === tk ? 'Today' : k === addDays(tk, -1) ? 'Yesterday' : toDate(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+function openCopy(mode, meal) { if (!canWrite()) return; A = { view: 'copy', mode: mode, meal: meal, k: S.date }; renderSheet(); }
+function doCopy(src) {
+  if (!canWrite()) return;
+  var k = A.k, mode = A.mode, meal = A.meal, dd = mut(k), now = Date.now(), ids = [];
+  src.es.forEach(function (e, i) {
+    var ne = Object.assign(clone(e), { id: rid(), t: now + i });
+    delete ne.goals;
+    if (mode === 'meal') ne.meal = meal;
+    ids.push(ne.id); dd.entries.push(ne);
+  });
+  touchDay(k); closeSheet(); renderMain();
+  toast('Copied ' + plural(src.es.length, 'food') + ' from ' + dayName(src.k), { label: 'Undo', fn: function () {
+    var d2 = mut(k); d2.entries = d2.entries.filter(function (x) { return ids.indexOf(x.id) < 0; }); touchDay(k); renderMain();
+  } });
+}
+function copyView() {
+  var list = copySources(A.mode, A.meal), target = A.mode === 'meal' ? mealName(A.meal) : null;
+  return h('div', { class: 'form' },
+    hint('copy', A.mode === 'meal' ? 'Pick a day. Everything from its ' + target + ' gets added to ' + target + ' on ' + dayName(A.k).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /, '') + '.' : 'Pick a day. All its food gets added to ' + dayName(A.k) + ', in the same meals. Water, weight and the gym box aren\u2019t copied.'),
+    list.length ? h('ul', { class: 'list' }, list.map(function (src) {
+      var t = totals(src.es), names = src.es.map(function (e) { return e.name; });
+      return h('li', null, h('button', { class: 'pick', type: 'button', onclick: function () { doCopy(src); } },
+        h('span', { class: 't' }, dayName(src.k)),
+        h('span', { class: 'k num' }, fmt(t.kcal)),
+        h('span', { class: 'm' }, names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) + ' more' : '')),
+        h('span', { class: 'm num' }, macroLine(t))));
+    })) : h('p', { class: 'hint' }, 'Nothing to copy from the last few weeks.'));
 }
 function mealBars(id, items) {
   var t = totals(items), g = dayGoals(S.date), pins = S.settings.pinned;
@@ -1313,6 +1363,38 @@ function todaySwitch() {
     return h('button', { type: 'button', class: 'segic', 'aria-pressed': (S.todayView === 'energy' ? 'energy' : 'log') === x[0] ? 'true' : 'false', onclick: function () { setTodayView(x[0]); } }, icon(ICONS[x[2]]), x[1]);
   }));
 }
+/* streaks: days in a row on target, counted back from today (today only counts once it's done) */
+var STREAK_OK = ['kcal', 'p', 'c', 'f', 'water', 'steps'];
+function streakItems() { return ['log'].concat(S.settings.calItems.filter(function (x) { return STREAK_OK.indexOf(x) >= 0; })); }
+function streakMet(it, k) { return it === 'log' ? (day(k).entries || []).length > 0 : calStatus(it, k) === 'met'; }
+var streakMemo = { at: 0, v: null };
+function streaks() {
+  if (Date.now() - streakMemo.at < 1500 && streakMemo.v) return streakMemo.v;
+  var tk = todayKey(), keys = Object.keys(S.days).filter(function (k) { return k <= tk; }).sort(), first = keys[0] || tk, out = {};
+  streakItems().forEach(function (it) {
+    var cur = 0, today = streakMet(it, tk), k = today ? tk : addDays(tk, -1);
+    while (k >= first && streakMet(it, k)) { cur++; k = addDays(k, -1); }
+    var best = 0, run = 0;
+    for (var x = first; x <= tk; x = addDays(x, 1)) { if (streakMet(it, x)) { run++; if (run > best) best = run; } else if (x !== tk) run = 0; }
+    out[it] = { cur: cur, best: Math.max(best, cur), today: today };
+  });
+  streakMemo = { at: Date.now(), v: out };
+  return out;
+}
+function streakCard() {
+  if (!S.settings.showStreaks) return null;
+  var st = streaks(), items = streakItems();
+  return h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('flame', '--over', 'Streaks'), h('span', { class: 'sub' }, 'Days in a Row')),
+    h('div', { class: 'stks' }, items.map(function (it) {
+      var x = st[it], name = it === 'log' ? 'Logged' : calName(it);
+      return h('div', { class: 'stk' + (x.cur ? '' : ' zero'), 'aria-label': name + ': ' + plural(x.cur, 'day') + ' in a row' + (x.today ? ', including today' : '') + '. Best ' + x.best + '.' },
+        h('span', { class: 'sym lg ' + (x.today ? 'met' : 'none'), 'aria-hidden': 'true' }, symIcon(it)),
+        h('span', { class: 'stn', 'aria-hidden': 'true' }, h('b', { class: 'num' }, String(x.cur)), h('span', null, name)),
+        h('span', { class: 'stb num', 'aria-hidden': 'true' }, x.today ? 'Done Today' : 'Best ' + x.best));
+    })),
+    hint('streaks', 'A green icon means today already counts. Until then, your streak runs through yesterday, so you have all day to keep it going. Pick which targets show here in Settings under Calendar.', 'margin-top:10px'));
+}
 function viewToday() {
   if (S.todayView === 'energy') return viewEnergy();
   var k = S.date, d = day(k), g = dayGoals(k), t = totals(d.entries);
@@ -1323,9 +1405,11 @@ function viewToday() {
     factsPanel(t, g),
     gymCard(d, k),
     bankCard(k),
+    k === todayKey() ? streakCard() : null,
     weighCard(d, k),
     waterCard(d, g, k),
     mealSections(d),
+    copySources('day').length ? h('button', { class: 'btn', type: 'button', style: 'align-self:center', onclick: function () { openCopy('day'); } }, icon(ICONS.copy), 'Copy a Whole Day') : null,
     noteCard(d, k));
 }
 
@@ -1747,7 +1831,42 @@ function stepKcal(steps, k) {
   if (!lb || !steps) return 0;
   return Math.round(0.5 * (lb / LB_PER_KG) * (steps * cm * 0.415 / 100000));
 }
-function burnFor(k) {
+/* compare what you ate with how your weight actually moved over the last 4 weeks,
+   and scale the formula's burn to match (kept between 75% and 125%) */
+var learnMemo = { at: 0, v: null };
+function learnedBurn() {
+  if (Date.now() - learnMemo.at < 1500 && learnMemo.v) return learnMemo.v;
+  var tk = todayKey(), end = addDays(tk, -1), start = addDays(tk, -28), st = S.settings, out = { ok: false };
+  if (st.startDate && start < st.startDate) start = st.startDate;
+  var weighs = [], logged = [];
+  for (var k = start; k <= end; k = addDays(k, 1)) {
+    var d = S.days[k];
+    if (!d) continue;
+    if (d.weight) weighs.push([toDate(k).getTime() / 864e5, d.weight, k]);
+    if ((d.entries || []).length) logged.push(k);
+  }
+  var span = weighs.length > 1 ? Math.round(weighs[weighs.length - 1][0] - weighs[0][0]) : 0;
+  out.weighs = weighs.length; out.logged = logged.length; out.span = span;
+  if (weighs.length < 3 || span < 10 || logged.length < 10) { out.need = []; 
+    if (weighs.length < 3) out.need.push(plural(3 - weighs.length, 'more weigh-in'));
+    else if (span < 10) out.need.push('weigh-ins spread over at least 10 days');
+    if (logged.length < 10) out.need.push(plural(10 - logged.length, 'more logged day'));
+    learnMemo = { at: Date.now(), v: out }; return out; }
+  /* weight trend: straight-line fit through the weigh-ins, in lb per day */
+  var n = weighs.length, mx = 0, my = 0, sxy = 0, sxx = 0;
+  weighs.forEach(function (w) { mx += w[0]; my += w[1]; }); mx /= n; my /= n;
+  weighs.forEach(function (w) { sxy += (w[0] - mx) * (w[1] - my); sxx += (w[0] - mx) * (w[0] - mx); });
+  var slope = sxx ? sxy / sxx : 0, eat = 0, formula = 0, fdays = 0;
+  logged.forEach(function (k) { var b = burnFor(k, true); eat += b.eaten; if (b.ok) { formula += b.total; fdays++; } });
+  eat /= logged.length;
+  if (!fdays) { out.need = ['your sex, age and height in Settings']; learnMemo = { at: Date.now(), v: out }; return out; }
+  formula /= fdays;
+  var real = eat - slope * 3500, raw = real / formula, factor = Math.max(0.75, Math.min(1.25, raw));
+  out = { ok: true, factor: factor, clamped: factor !== raw, real: Math.round(real), formula: Math.round(formula), eat: Math.round(eat), perWeek: slope * 7, weighs: n, logged: logged.length, span: span };
+  learnMemo = { at: Date.now(), v: out };
+  return out;
+}
+function burnFor(k, raw) {
   var st = S.settings, d = day(k), act = d.act || {}, parts = [], bmr = bmrOn(k);
   var resting = bmr, restNote = 'From Your Size and Age';
   if (!resting && act.resting > 0) { resting = Math.round(act.resting); restNote = 'Apple Health'; }
@@ -1760,8 +1879,14 @@ function burnFor(k) {
   if (act.extra > 0) parts.push({ id: 'extra', name: 'Other Activity', note: 'Entered by You', kcal: Math.round(act.extra), col: '--n' });
   var eaten = totals(d.entries).kcal;
   if (st.tef && eaten > 0) parts.push({ id: 'tef', name: 'Digestion', note: '10% of Food Eaten', kcal: Math.round(eaten * 0.1), col: '--f' });
-  var sum = parts.reduce(function (a, x) { return a + x.kcal; }, 0), adj = st.burnAdj && sum ? Math.round(sum * st.burnAdj / 100) : 0;
-  if (adj) parts.push({ id: 'adj', name: 'Fine-Tune', note: (st.burnAdj > 0 ? '+' : '') + st.burnAdj + '%', kcal: adj, col: '--muted' });
+  var sum = parts.reduce(function (a, x) { return a + x.kcal; }, 0), adj = 0, L = !raw && st.learnBurn && resting ? learnedBurn() : null;
+  if (L && L.ok) {
+    adj = Math.round(sum * (L.factor - 1));
+    if (adj) parts.push({ id: 'learn', name: 'Learned From Weight', note: (L.factor >= 1 ? '+' : '\u2212') + Math.round(Math.abs(L.factor - 1) * 100) + '%', kcal: adj, col: '--accent' });
+  } else if (!raw) {
+    adj = st.burnAdj && sum ? Math.round(sum * st.burnAdj / 100) : 0;
+    if (adj) parts.push({ id: 'adj', name: 'Fine-Tune', note: (st.burnAdj > 0 ? '+' : '') + st.burnAdj + '%', kcal: adj, col: '--muted' });
+  }
   return { total: sum + adj, parts: parts, ok: !!resting, eaten: eaten, logged: (d.entries || []).length > 0, act: act };
 }
 function parseHealth(text) {
@@ -1884,7 +2009,7 @@ function viewEnergy() {
     })) : h('div', { class: 'form' },
       h('p', { class: 'note' }, 'To estimate your burn, add your ' + miss.map(function (m) { return m === 'weight' ? 'weight (weigh in or add a day 1 weight)' : m; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'),
       h('button', { class: 'btn primary', type: 'button', style: 'align-self:flex-start', onclick: function () { go('settings'); S.setOpen.energy = true; renderMain(); setTimeout(function () { var el = $('#energy-sec'); if (el) el.scrollIntoView(); }, 30); } }, 'Add in Settings')),
-    hint('energy', 'Resting burn comes from the Mifflin-St Jeor formula, which uses your sex, age, height and latest weight. ' + (st.useHealthActive ? 'When Apple Health sends active energy, it replaces the walking and gym estimates so nothing is counted twice. ' : '') + 'It\u2019s an estimate: if your weight trend disagrees with it over a few weeks, nudge Fine-Tune in Settings.', 'margin-top:10px'));
+    hint('energy', 'Resting burn comes from the Mifflin-St Jeor formula, which uses your sex, age, height and latest weight. ' + (st.useHealthActive ? 'When Apple Health sends active energy, it replaces the walking and gym estimates so nothing is counted twice. ' : '') + (st.learnBurn ? 'Once there\u2019s enough data, it corrects itself from your weight trend, shown below.' : 'It\u2019s an estimate: if your weight trend disagrees with it over a few weeks, nudge Fine-Tune in Settings.'), 'margin-top:10px'));
 
   var net = b.eaten - b.total, g = dayGoals(k);
   var balance = b.ok ? h('section', { class: 'card' },
@@ -1924,7 +2049,20 @@ function viewEnergy() {
     h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:var(--accent)' }), 'Estimated Burn'), h('span', null, h('i', { style: 'background:var(--ink)' }), 'Eaten')),
     hint('energy', 'Pace is the average daily balance of finished days with food logged, times 7, at about 3,500 kcal per pound.', 'margin-top:8px'));
 
-  return h('div', { class: 'stack' }, dayHead(k), todaySwitch(), hero, balance, actCard, week);
+  var L = st.learnBurn ? learnedBurn() : null, unit = st.wUnit === 'kg' ? 'kg' : 'lb';
+  var learn = st.learnBurn && b.ok ? h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, ttl('scale', '--accent', 'Learned From Your Weight'), h('span', { class: 'sub' }, L.ok ? 'Last 4 Weeks' : 'Still Learning')),
+    L.ok ? [
+      h('p', { class: 'note' }, Math.abs(L.factor - 1) < 0.02 ? 'Your weight trend matches the formula, so no change is needed.'
+        : 'Your weight trend says you burn about ' + Math.round(Math.abs(L.factor - 1) * 100) + '% ' + (L.factor > 1 ? 'more' : 'less') + ' than the formula, so the estimate above is adjusted' + (L.clamped ? ' (capped at 25%)' : '') + '.'),
+      h('div', { class: 'wstats', style: 'margin:10px 0 0' },
+        h('div', { class: 'wstat' }, h('span', null, 'Avg Eaten'), h('b', { class: 'num' }, fmt(L.eat))),
+        h('div', { class: 'wstat' }, h('span', null, 'Weight / Week'), h('b', { class: 'num' }, signed(unit === 'kg' ? L.perWeek / LB_PER_KG : L.perWeek) + ' ' + unit)),
+        h('div', { class: 'wstat' }, h('span', null, 'Real Burn'), h('b', { class: 'num' }, fmt(L.real))),
+        h('div', { class: 'wstat' }, h('span', null, 'Formula'), h('b', { class: 'num' }, fmt(L.formula))))]
+      : h('p', { class: 'note' }, 'Needs ' + L.need.join(' and ') + ' in the last 4 weeks. Until then, the estimate uses the formula' + (st.burnAdj ? ' and your Fine-Tune.' : '.')),
+    hint('learn', 'Each day it compares your average food with your weight trend over the last 4 weeks: about 3,500 kcal per pound. Log everything you eat, including drinks and snacks, or it will think you burn less than you do. Weigh in a few times a week, ideally in the morning.', 'margin-top:8px')) : null;
+  return h('div', { class: 'stack' }, dayHead(k), todaySwitch(), hero, learn, balance, actCard, week);
 }
 function openActivity(k) { var a = day(k).act || {}; A = { view: 'activity', k: k, steps: a.steps > 0 ? String(a.steps) : '', active: a.active > 0 ? String(a.active) : '', extra: a.extra > 0 ? String(a.extra) : '' }; renderSheet(); }
 function activityView() {
@@ -2010,6 +2148,8 @@ function energySettings() {
     hint('burn', 'Gym Session is added on days you check the gym box, unless Apple Health sends active energy for that day.'),
     h('label', { class: 'switch' }, h('span', null, 'Use Apple Health Active Energy'), h('input', { type: 'checkbox', checked: st.useHealthActive, onchange: function (e) { st.useHealthActive = e.target.checked; saveSettings(0); } })),
     h('label', { class: 'switch' }, h('span', null, 'Count Digestion (10% of Food)'), h('input', { type: 'checkbox', checked: st.tef, onchange: function (e) { st.tef = e.target.checked; saveSettings(0); } })),
+    h('label', { class: 'switch' }, h('span', null, 'Learn From My Weight'), h('input', { type: 'checkbox', id: 'learn-burn', checked: st.learnBurn, onchange: function (e) { st.learnBurn = e.target.checked; learnMemo.at = 0; saveSettings(0); renderMain(); } })),
+    hint('burn', st.learnBurn ? 'After about 2 weeks of weigh-ins and logging, the estimate adjusts itself to match how your weight actually moves. Fine-Tune below is only used until then.' : 'Turn on to let your weight trend correct the estimate automatically.'),
     h('label', { class: 'fld' }, h('span', null, 'Fine-Tune Estimate, % (\u221240 to 40)'), numIn({ id: 'burn-adj', min: '-40', value: st.burnAdj ? String(st.burnAdj) : '', placeholder: '0',
       oninput: function (e) { var v = Math.round(num(e.target.value)); if (v >= -40 && v <= 40) { st.burnAdj = v; saveSettings(700); } } })),
     hint('burn', 'If you hold steady on fewer calories than the estimate says you burn, lower this. If you lose faster than expected, raise it.'),
@@ -2168,7 +2308,8 @@ function viewSettings() {
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Week starts on' }, [[0, 'Sunday'], [1, 'Monday']].map(function (w) {
         return h('button', { type: 'button', 'aria-pressed': st.weekStart === w[0] ? 'true' : 'false', onclick: function () { st.weekStart = w[0]; saveSettings(0); renderMain(); } }, w[1]);
       }))),
-    hint('calset', 'Pick what each day on the calendar shows. Switch between month and week view at the top of the Calendar tab.'),
+    h('label', { class: 'switch' }, h('span', null, 'Show Streaks on Today'), h('input', { type: 'checkbox', id: 'show-streaks', checked: st.showStreaks, onchange: function (e) { st.showStreaks = e.target.checked; saveSettings(0); renderMain(); } })),
+    hint('calset', 'Pick what each day on the calendar shows. Switch between month and week view at the top of the Calendar tab. Streaks follow the same picks, plus a streak for logging.'),
     h('div', { class: 'calopt' }, CAL_ITEMS.map(function (c) {
       return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.calItems.indexOf(c[0]) >= 0, onchange: function (e) {
         st.calItems = CAL_ITEMS.map(function (x) { return x[0]; }).filter(function (k) { return k === c[0] ? e.target.checked : st.calItems.indexOf(k) >= 0; });
@@ -3407,6 +3548,7 @@ function renderSheet(focusSearch) {
   else if (A.view === 'nutrients') { body = nutrientsView(); title = 'All Nutrients'; }
   else if (A.view === 'weigh') { body = weighView(); title = 'Weigh In'; }
   else if (A.view === 'activity') { body = activityView(); title = 'Activity'; }
+  else if (A.view === 'copy') { body = copyView(); title = A.mode === 'meal' ? 'Copy ' + mealName(A.meal) : 'Copy a Day'; }
   else if (A.view === 'share') { body = shareView(); title = A.kind === 'm' ? 'Share Meal' : 'Share Food'; }
   else if (A.view === 'receive') { body = receiveView(); title = 'Add Shared'; }
   else if (A.view === 'food') { body = A.foodId || A.fromPick || A.tab === 'manual' ? formView() : A.tab === 'photo' ? photoView() : searchView(); title = A.foodId ? 'Edit Food' : 'New Food'; }
