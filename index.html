@@ -208,6 +208,9 @@ details.vm .nlist { padding-top: 6px; }
 
 .gymrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .gymrow .check { flex: none; font-weight: 800; }
+.wkgoal { display: inline-block; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--muted); }
+.wkgoal.met { background: var(--ok); color: var(--bg); }
+.gymrow .wkgoal { margin-left: auto; }
 .sel { flex: 1 1 170px; min-width: 0; min-height: 46px; padding: 0 12px; font-size: 16px; border-radius: 10px; border: 1.5px solid var(--hair); background: var(--bg); }
 .sel:disabled { opacity: 0.5; }
 .wcard { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -410,13 +413,6 @@ details.more > .inner { padding: 0 12px 12px; display: flex; flex-direction: col
 .bal.def { color: var(--ok); } .bal.sur { color: var(--over); }
 .chart .bburn { fill: var(--accent); }
 .chart .beat { fill: var(--ink); opacity: 0.8; }
-.stks { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.stk { background: var(--fill); border-radius: 10px; padding: 9px 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; min-width: 0; }
-.stk .stn { display: flex; flex-direction: column; min-width: 0; }
-.stk .stn b { font-size: 22px; font-weight: 900; line-height: 1; }
-.stk .stn span { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stk .stb { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.stk.zero .stn b { color: var(--muted); }
 .recent-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
 .recent-row .pick { min-width: 0; }
 .qadd { width: 52px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
@@ -570,7 +566,7 @@ function defaultSettings() {
     waterSteps: [8], calItems: ['kcal', 'p', 'c', 'f', 'water', 'steps', 'gym'], margin: 10, set: false,
     bankFreq: 'weekly', bankDow: 1, bankDom: 1, themeMode: 'system', accent: 'blue',
     netCarbs: false, weekStart: 0, helpAll: true, helpOff: {},
-    sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health', learnBurn: true, showStreaks: true
+    sex: '', birthYear: null, heightCm: null, useHealthActive: true, gymBurn: 250, tef: true, burnAdj: 0, shortcutName: 'Macro Log Health', learnBurn: true, weighWeek: 0, gymWeek: 0
   };
 }
 
@@ -632,7 +628,7 @@ var ICONS = {
   copy: ['M8 8h12v12H8z', 'M16 8V4H4v12h4'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.1';
+var APP_VERSION = '2.1.1';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -762,7 +758,8 @@ function normSettings(o) {
     gymBurn: num(o.gymBurn) >= 0 && o.gymBurn !== undefined && o.gymBurn !== null && o.gymBurn !== '' ? Math.round(num(o.gymBurn)) : d.gymBurn,
     tef: o.tef === false ? false : true,
     learnBurn: o.learnBurn === false ? false : true,
-    showStreaks: o.showStreaks === false ? false : true,
+    weighWeek: Math.max(0, Math.min(7, Math.round(num(o.weighWeek)) || 0)),
+    gymWeek: Math.max(0, Math.min(7, Math.round(num(o.gymWeek)) || 0)),
     burnAdj: num(o.burnAdj) >= -40 && num(o.burnAdj) <= 40 ? Math.round(num(o.burnAdj)) : 0,
     shortcutName: typeof o.shortcutName === 'string' && o.shortcutName.trim() ? o.shortcutName.trim().slice(0, 60) : d.shortcutName,
     set: 'set' in o ? !!o.set : !!o.goals
@@ -774,7 +771,7 @@ function settingsBody() {
     startDate: x.startDate, startWeight: x.startWeight, goalWeight: x.goalWeight, wUnit: x.wUnit, waterSteps: x.waterSteps, calItems: x.calItems, stepsAdded: true, margin: x.margin, set: x.set,
     bankFreq: x.bankFreq, bankDow: x.bankDow, bankDom: x.bankDom, bankResetAt: x.bankResetAt, themeMode: x.themeMode, accent: x.accent, usdaKey: x.usdaKey,
     netCarbs: x.netCarbs, weekStart: x.weekStart, helpAll: x.helpAll, helpOff: x.helpOff, sex: x.sex, birthYear: x.birthYear, heightCm: x.heightCm,
-    useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, learnBurn: x.learnBurn, showStreaks: x.showStreaks, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
+    useHealthActive: x.useHealthActive, gymBurn: x.gymBurn, tef: x.tef, learnBurn: x.learnBurn, weighWeek: x.weighWeek, gymWeek: x.gymWeek, burnAdj: x.burnAdj, shortcutName: x.shortcutName };
 }
 function blankDay(k) { return { date: k, entries: [], water: 0, weight: null, note: '', gym: { done: false, type: '' } }; }
 function day(k) { return S.days[k] || blankDay(k); }
@@ -825,7 +822,7 @@ function carbName() { return S.settings.netCarbs ? 'Net Carbs' : 'Carbs'; }
 function macroLine(t) { return 'P ' + g1(t.p) + '  ' + (S.settings.netCarbs ? 'NC ' : 'C ') + g1(carbsOf(t)) + '  F ' + g1(t.f); }
 /* help text: each one can be hidden in Settings, or all at once */
 var HELP = [['add', 'Adding Food'], ['mealedit', 'Building Meals'], ['share', 'Sharing Foods and Meals'], ['foods', 'Foods Tab Tags'], ['recent', 'Recent Foods'],
-  ['copy', 'Copying Meals and Days'], ['streaks', 'Streaks'], ['caltap', 'Calendar: Tap a Day'], ['calrules', 'Calendar: How Targets Count'], ['energy', 'Energy Tab'], ['learn', 'Energy: Learned From Your Weight'],
+  ['copy', 'Copying Meals and Days'], ['caltap', 'Calendar: Tap a Day'], ['calrules', 'Calendar: How Targets Count'], ['energy', 'Energy Tab'], ['learn', 'Energy: Learned From Your Weight'],
   ['journey', 'Settings: Your Journey'], ['targets', 'Settings: Daily Targets'], ['nutrients', 'Settings: Vitamins and Minerals'], ['gym', 'Settings: Gym Days'], ['meals', 'Settings: Meals'],
   ['bank', 'Settings: Calorie Bank'], ['burn', 'Settings: Energy and Apple Health'], ['calset', 'Settings: Calendar'], ['food', 'Settings: Food Search'], ['look', 'Settings: Color Scheme'], ['backup', 'Settings: Backup and Offline']];
 function helpOn(id) { var st = S.settings; return st.helpAll !== false && !(st.helpOff && st.helpOff[id]); }
@@ -1229,7 +1226,8 @@ function gymCard(d, k) {
       var dd = mut(k); dd.gym = { done: true, type: e.target.value }; touchDay(k); renderMain();
     } },
       h('option', { value: '' }, types.length ? '' : 'Add Gym Days in Settings'),
-      types.map(function (t) { return h('option', { value: t, selected: gym.type === t }, t); })) : null);
+      types.map(function (t) { return h('option', { value: t, selected: gym.type === t }, t); })) : null,
+    S.settings.gymWeek ? (function () { var t = weekTally('gym', k); return h('span', { class: 'wkgoal num' + (t.n >= t.goal ? ' met' : '') }, weekGoalText(t)); })() : null);
 }
 function lastWeighBefore(k) {
   var last = null;
@@ -1244,7 +1242,8 @@ function weighCard(d, k) {
     h('div', { class: 'ttl', style: 'align-items:flex-start' }, badge('scale', '--accent'), h('div', null,
       h('h3', null, 'Body Weight'),
       h('div', { class: 'wv num' + (has ? '' : ' none') }, has ? g1(wShow(d.weight)) + ' ' + unit : 'Not Weighed In'),
-      sub ? h('div', { class: 'sub num' }, sub) : null)),
+      sub ? h('div', { class: 'sub num' }, sub) : null,
+      S.settings.weighWeek ? (function () { var t = weekTally('weigh', k); return h('div', { class: 'wkgoal num' + (t.n >= t.goal ? ' met' : ''), style: 'margin-top:6px' }, weekGoalText(t)); })() : null)),
     h('button', { class: 'btn ' + (has ? '' : 'primary'), type: 'button', onclick: function () { if (canWrite()) openWeigh(k); } }, has ? 'Update' : 'Weigh In'));
 }
 function waterCard(d, g, k) {
@@ -1363,38 +1362,6 @@ function todaySwitch() {
     return h('button', { type: 'button', class: 'segic', 'aria-pressed': (S.todayView === 'energy' ? 'energy' : 'log') === x[0] ? 'true' : 'false', onclick: function () { setTodayView(x[0]); } }, icon(ICONS[x[2]]), x[1]);
   }));
 }
-/* streaks: days in a row on target, counted back from today (today only counts once it's done) */
-var STREAK_OK = ['kcal', 'p', 'c', 'f', 'water', 'steps'];
-function streakItems() { return ['log'].concat(S.settings.calItems.filter(function (x) { return STREAK_OK.indexOf(x) >= 0; })); }
-function streakMet(it, k) { return it === 'log' ? (day(k).entries || []).length > 0 : calStatus(it, k) === 'met'; }
-var streakMemo = { at: 0, v: null };
-function streaks() {
-  if (Date.now() - streakMemo.at < 1500 && streakMemo.v) return streakMemo.v;
-  var tk = todayKey(), keys = Object.keys(S.days).filter(function (k) { return k <= tk; }).sort(), first = keys[0] || tk, out = {};
-  streakItems().forEach(function (it) {
-    var cur = 0, today = streakMet(it, tk), k = today ? tk : addDays(tk, -1);
-    while (k >= first && streakMet(it, k)) { cur++; k = addDays(k, -1); }
-    var best = 0, run = 0;
-    for (var x = first; x <= tk; x = addDays(x, 1)) { if (streakMet(it, x)) { run++; if (run > best) best = run; } else if (x !== tk) run = 0; }
-    out[it] = { cur: cur, best: Math.max(best, cur), today: today };
-  });
-  streakMemo = { at: Date.now(), v: out };
-  return out;
-}
-function streakCard() {
-  if (!S.settings.showStreaks) return null;
-  var st = streaks(), items = streakItems();
-  return h('section', { class: 'card' },
-    h('div', { class: 'cardhead' }, ttl('flame', '--over', 'Streaks'), h('span', { class: 'sub' }, 'Days in a Row')),
-    h('div', { class: 'stks' }, items.map(function (it) {
-      var x = st[it], name = it === 'log' ? 'Logged' : calName(it);
-      return h('div', { class: 'stk' + (x.cur ? '' : ' zero'), 'aria-label': name + ': ' + plural(x.cur, 'day') + ' in a row' + (x.today ? ', including today' : '') + '. Best ' + x.best + '.' },
-        h('span', { class: 'sym lg ' + (x.today ? 'met' : 'none'), 'aria-hidden': 'true' }, symIcon(it)),
-        h('span', { class: 'stn', 'aria-hidden': 'true' }, h('b', { class: 'num' }, String(x.cur)), h('span', null, name)),
-        h('span', { class: 'stb num', 'aria-hidden': 'true' }, x.today ? 'Done Today' : 'Best ' + x.best));
-    })),
-    hint('streaks', 'A green icon means today already counts. Until then, your streak runs through yesterday, so you have all day to keep it going. Pick which targets show here in Settings under Calendar.', 'margin-top:10px'));
-}
 function viewToday() {
   if (S.todayView === 'energy') return viewEnergy();
   var k = S.date, d = day(k), g = dayGoals(k), t = totals(d.entries);
@@ -1405,7 +1372,6 @@ function viewToday() {
     factsPanel(t, g),
     gymCard(d, k),
     bankCard(k),
-    k === todayKey() ? streakCard() : null,
     weighCard(d, k),
     waterCard(d, g, k),
     mealSections(d),
@@ -1523,14 +1489,34 @@ function calValue(item, k) {
   if (item === 'weigh') return d.weight ? g1(wShow(d.weight)) + ' ' + S.settings.wUnit : '';
   return '';
 }
+/* weigh-ins or gym days in the week that holds day k, against the weekly goal */
+function weekTally(kind, k) {
+  var tk = todayKey(), ws = weekStartOf(k), we = addDays(ws, 6), n = 0, goal = kind === 'gym' ? S.settings.gymWeek : S.settings.weighWeek;
+  for (var x = ws; x <= we && x <= tk; x = addDays(x, 1)) { var d = S.days[x]; if (d && (kind === 'gym' ? d.gym && d.gym.done : d.weight)) n++; }
+  var over = we < tk;
+  return { n: n, goal: goal, ws: ws, over: over, status: !goal ? 'none' : n >= goal ? 'met' : over ? 'miss' : 'none' };
+}
+function weekGoalText(t) { return t.goal ? t.n + ' of ' + t.goal + ' This Week' + (t.n >= t.goal ? ' \u2713' : '') : ''; }
 function weekStartOf(k) { return addDays(k, -((toDate(k).getDay() - S.settings.weekStart + 7) % 7)); }
 function setCalView(v) { S.calView = v; try { localStorage.setItem('macro-log-calview', v); } catch (e) {} renderMain(); }
-function calSummary(counts, title) {
+function calSummary(counts, title, range) {
   var items = S.settings.calItems;
+  /* gym and weigh-ins with a weekly goal: judged by the week, not the day */
+  function weekly(it) {
+    var kind = it === 'gym' ? 'gym' : 'weigh', goal = kind === 'gym' ? S.settings.gymWeek : S.settings.weighWeek;
+    if (!goal) return null;
+    if (range.week) { var t = weekTally(kind, range.week); return { st: t.status, txt: t.n + ' of ' + goal + (t.over ? '' : ' so far') }; }
+    var met = 0, miss = 0, live = 0, first = range.month + '-01', last = range.month + '-' + pad2(new Date(+range.month.slice(0, 4), +range.month.slice(5, 7), 0).getDate());
+    for (var ws = weekStartOf(first); ws <= last && ws <= todayKey(); ws = addDays(ws, 7)) {
+      var w = weekTally(kind, ws); if (w.status === 'met') met++; else if (w.status === 'miss') miss++; else live++;
+    }
+    return { st: met && met >= miss ? 'met' : miss ? 'miss' : 'none', txt: met + ' of ' + (met + miss) + ' weeks' + (live ? ' · 1 in progress' : '') };
+  }
   return h('section', { class: 'card' },
     h('div', { class: 'cardhead' }, ttl('bars', '--p', title), h('span', { class: 'sub' }, 'Met / Missed')),
     items.length ? h('div', { class: 'calsum' }, items.map(function (it) {
-      var c = counts[it];
+      var c = counts[it], wk = (it === 'gym' || it === 'weigh') ? weekly(it) : null;
+      if (wk) return [h('span', { class: 'sym lg ' + wk.st, 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'nm' }, it === 'gym' ? 'Gym Days' : 'Weigh-Ins'), h('span', { class: 'ct num' }, wk.txt)];
       return [h('span', { class: 'sym lg ' + (c.met >= c.miss && c.met ? 'met' : c.miss ? 'miss' : 'none'), 'aria-hidden': 'true' }, symIcon(it)), h('span', { class: 'nm' }, calName(it)),
         h('span', { class: 'ct num' }, (it === 'gym' || it === 'weigh') ? plural(c.met, 'day') : c.met + ' / ' + c.miss + (c.none ? ' · ' + c.none + ' not tracked' : ''))];
     })) : h('p', { class: 'hint' }, 'Pick what the calendar shows in Settings.'),
@@ -1538,7 +1524,7 @@ function calSummary(counts, title) {
       h('span', null, h('i', { style: 'background:var(--ok)' }), 'Target Met'),
       h('span', null, h('i', { style: 'background:var(--over)' }), 'Missed'),
       h('span', null, h('i', { style: 'background:var(--fill);outline:1px solid var(--hair)' }), 'Not Tracked')),
-    hint('calrules', 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. ' + carbName() + ' and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water and steps count when you hit the target. Today\u2019s steps stay grey until you reach the goal.', 'margin-top:8px'));
+    hint('calrules', 'Calories count as met when your calorie bank ends the day at zero or above, so today shows once it\u2019s over. ' + carbName() + ' and fat count within ' + S.settings.margin + '% of the target. Protein counts once you reach ' + (100 - S.settings.margin) + '% of it. Water and steps count when you hit the target. Today\u2019s steps stay grey until you reach the goal.' + (S.settings.gymWeek || S.settings.weighWeek ? ' Gym days and weigh-ins with a weekly goal count by the week: green once you reach it, red if the week ends short.' : ''), 'margin-top:8px'));
 }
 function viewCalendar() {
   var tk = todayKey(), items = S.settings.calItems, week = S.calView === 'week';
@@ -1616,7 +1602,7 @@ function viewCalendar() {
       isCur ? null : h('button', { class: 'link', type: 'button', onclick: function () { if (week) S.calWeek = null; else S.calMonth = tk.slice(0, 7); renderMain(); } }, week ? 'This Week' : 'This Month')),
     h('div', { class: 'calbar' }, toggle),
     h('section', { class: 'card stack', style: 'gap:12px' }, head, body, hint('caltap', 'Tap a day to open its log.')),
-    calSummary(counts, week ? (isCur ? 'This Week' : 'That Week') : (isCur ? 'This Month' : 'That Month')));
+    calSummary(counts, week ? (isCur ? 'This Week' : 'That Week') : (isCur ? 'This Month' : 'That Month'), week ? { week: ws } : { month: S.calMonth }));
 }
 
 /* ---------- foods and meals library ---------- */
@@ -2261,6 +2247,12 @@ function viewSettings() {
     })(),
     gfld('Water Target, fl oz', 'water'),
     gfld('Daily Step Goal', 'steps'),
+    h('div', { class: 'row2' },
+      h('label', { class: 'fld' }, h('span', null, 'Weigh-Ins per Week'), numIn({ id: 'weigh-week', inputmode: 'numeric', value: st.weighWeek ? String(st.weighWeek) : '', placeholder: 'No goal',
+        oninput: function (e) { var v = Math.round(num(e.target.value)); if (e.target.value.trim() === '' || (v >= 0 && v <= 7)) { st.weighWeek = e.target.value.trim() === '' ? 0 : v; saveSettings(600); } } })),
+      h('label', { class: 'fld' }, h('span', null, 'Gym Days per Week'), numIn({ id: 'gym-week', inputmode: 'numeric', value: st.gymWeek ? String(st.gymWeek) : '', placeholder: 'No goal',
+        oninput: function (e) { var v = Math.round(num(e.target.value)); if (e.target.value.trim() === '' || (v >= 0 && v <= 7)) { st.gymWeek = e.target.value.trim() === '' ? 0 : v; saveSettings(600); } } }))),
+    hint('targets', 'Weekly goals count from ' + (st.weekStart === 1 ? 'Monday' : 'Sunday') + ' through ' + (st.weekStart === 1 ? 'Sunday' : 'Saturday') + ' (change that in Settings under Calendar). Leave one blank for no goal.'),
     h('label', { class: 'fld' }, h('span', null, 'Water Quick-Add Amounts, fl oz (Up to 3, Separated by Commas)'),
       h('input', { type: 'text', id: 'water-steps', autocomplete: 'off', value: st.waterSteps.join(', '), placeholder: 'e.g. 1, 8, 16',
         oninput: function (e) { var v = e.target.value.split(/[,\s]+/).map(num).filter(function (x) { return x > 0; }).slice(0, 3).sort(function (a, b) { return a - b; }); if (v.length) { st.waterSteps = v; saveSettings(700); } } })),
@@ -2308,8 +2300,7 @@ function viewSettings() {
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Week starts on' }, [[0, 'Sunday'], [1, 'Monday']].map(function (w) {
         return h('button', { type: 'button', 'aria-pressed': st.weekStart === w[0] ? 'true' : 'false', onclick: function () { st.weekStart = w[0]; saveSettings(0); renderMain(); } }, w[1]);
       }))),
-    h('label', { class: 'switch' }, h('span', null, 'Show Streaks on Today'), h('input', { type: 'checkbox', id: 'show-streaks', checked: st.showStreaks, onchange: function (e) { st.showStreaks = e.target.checked; saveSettings(0); renderMain(); } })),
-    hint('calset', 'Pick what each day on the calendar shows. Switch between month and week view at the top of the Calendar tab. Streaks follow the same picks, plus a streak for logging.'),
+    hint('calset', 'Pick what each day on the calendar shows. Switch between month and week view at the top of the Calendar tab.'),
     h('div', { class: 'calopt' }, CAL_ITEMS.map(function (c) {
       return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.calItems.indexOf(c[0]) >= 0, onchange: function (e) {
         st.calItems = CAL_ITEMS.map(function (x) { return x[0]; }).filter(function (k) { return k === c[0] ? e.target.checked : st.calItems.indexOf(k) >= 0; });
