@@ -620,7 +620,7 @@ var ICONS = {
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.0.4';
+var APP_VERSION = '2.0.5';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -953,6 +953,9 @@ function init() {
     afterReturn();
   });
   pullHealth(true);
+  /* while the app is open, check for new Apple Health numbers every 30 seconds,
+     so a Shortcut run from Back Tap, Siri or an automation shows up without leaving the app */
+  setInterval(function () { if (document.visibilityState === 'visible' && !A) pullHealth(false); }, 30000);
 }
 function writable() {
   if (S.readonly) return false;
@@ -1784,7 +1787,7 @@ function pullHealth(force, loud) {
   var cfg = healthCfg(), tok = gistCfg().token;
   if (!cfg.id || !tok || healthBusy) return Promise.resolve(false);
   if (navigator.onLine === false) { if (loud) toast('You are offline. Try again with a connection.'); return Promise.resolve(false); }
-  if (!force && Date.now() - healthAt < 20000) return Promise.resolve(false);
+  if (!force && Date.now() - healthAt < 25000) return Promise.resolve(false);
   healthBusy = true; healthAt = Date.now();
   return ghFetch(tok, '/gists/' + cfg.id).then(function (g) {
     var files = g.files || {}, changed = 0, old = {}, cut = addDays(todayKey(), -21), when = Date.parse(g.updated_at) || Date.now(), tk = todayKey();
@@ -1976,6 +1979,7 @@ function energySettings() {
           h('button', { class: 'btn small', type: 'button', onclick: function () { copyText('Bearer ' + gistCfg().token, 'Token header copied'); } }, 'Copy Token Header')),
         h('code', { class: 'codebox' }, REQ_TEXT),
         h('p', { class: 'sub', style: 'margin-top:6px' }, h('b', null, 'Run it on its own: '), 'in Shortcuts, tap Automation, then +, then Time of Day. Pick a time, choose Daily and Run Immediately, then pick this shortcut. Add one for each time you want, such as noon, 5 PM and 9 PM.'),
+        h('p', { class: 'sub' }, h('b', null, 'Sync without opening Shortcuts: '), 'the Sync Steps button has to switch to the Shortcuts app. To stay in Macro Log, run the shortcut another way and the app picks up the new numbers within 30 seconds. Easiest is Back Tap: Settings \u203a Accessibility \u203a Touch \u203a Back Tap \u203a Double Tap, then pick ' + st.shortcutName + '. Now double-tapping the back of your phone syncs. Saying \u201cHey Siri, ' + st.shortcutName + '\u201d works too.'),
         h('p', { class: 'sub' }, 'iPhone locks Health data while the phone is locked, so a timed run can fail then. Pick times you\u2019re usually on your phone, or tap Sync Steps on the Energy tab.')));
     health = [
       h('p', { class: 'note' }, cfg.last ? 'On. Last checked ' + whenText(cfg.last) + '.' : 'On. Build the Shortcut below, run it once, then check for numbers.'),
