@@ -628,7 +628,7 @@ var ICONS = {
   copy: ['M8 8h12v12H8z', 'M16 8V4H4v12h4'],
   recent: ['M3.5 12a8.5 8.5 0 1 0 2.5-6', 'M3 4v4h4', 'M12 8v4l3 2']
 };
-var APP_VERSION = '2.1.1';
+var APP_VERSION = '2.1.2';
 function badge(name, col, sm) { return h('span', { class: 'ibadge' + (sm ? ' sm' : ''), style: '--bc:var(' + (col || '--accent') + ')', 'aria-hidden': 'true' }, icon(ICONS[name] || ICONS.target)); }
 function ttl(name, col, text) { return h('div', { class: 'ttl' }, badge(name, col), h('h3', null, text)); }
 /* number fields use type=number so the iPhone keyboard has its own Next / Done key */
@@ -2596,7 +2596,7 @@ function slimItem(x, withAmt) {
 }
 function sharePayload(kind, x) {
   var d = slimItem(x, false);
-  if (kind === 'm') { delete d.kcal; delete d.p; delete d.c; delete d.f; delete d.n; delete d.serving; d.servings = mealServings(x); d.items = (x.items || []).map(function (i) { return slimItem(i, true); }); }
+  if (kind === 'm') { delete d.kcal; delete d.p; delete d.c; delete d.f; delete d.n; delete d.serving; d.servings = mealServings(x); if (num(x.weight) > 0) d.weight = Math.round(num(x.weight)); d.items = (x.items || []).map(function (i) { return slimItem(i, true); }); }
   if ((x.tags || []).length) d.tags = x.tags.slice(0, 10).map(function (s) { return String(s).slice(0, 24); });
   return { v: 1, k: kind, d: d };
 }
@@ -2647,7 +2647,7 @@ function cleanShared(o) {
   if (o.k === 'f') return { kind: 'f', item: Object.assign(slimItem(d, false), { n: slimN(d.n), tags: tags }) };
   var items = (Array.isArray(d.items) ? d.items : []).slice(0, 60).map(function (i) { return Object.assign(slimItem(i, true), { n: slimN(i.n) }); });
   if (!items.length) return null;
-  return { kind: 'm', item: { name: String(d.name).slice(0, 80), servings: num(d.servings) > 0 ? r2(num(d.servings)) : 1, items: items, tags: tags } };
+  return { kind: 'm', item: { name: String(d.name).slice(0, 80), servings: num(d.servings) > 0 ? r2(num(d.servings)) : 1, weight: num(d.weight) > 0 ? Math.round(num(d.weight)) : undefined, items: items, tags: tags } };
 }
 function receiveCode(text) {
   A.err = ''; A.link = String(text || '');
@@ -2722,7 +2722,22 @@ function perServing(m) {
   Object.keys(t.n).forEach(function (k) { n[k] = r2(t.n[k] / sv); });
   return { kcal: Math.round(t.kcal / sv), p: r1(t.p / sv), c: r1(t.c / sv), f: r1(t.f / sv), n: n };
 }
-function mealAsFood(m) { var ps = perServing(m), sv = mealServings(m); return { name: m.name, serving: sv > 1 ? '1 of ' + fmtN(sv) + ' servings' : '1 meal', kcal: ps.kcal, p: ps.p, c: ps.c, f: ps.f, n: ps.n }; }
+/* a meal's weight: the batch weight entered in the meal, or else the ingredients added up (only when every ingredient has a weight) */
+function autoWeight(items) {
+  var g = 0;
+  for (var i = 0; i < (items || []).length; i++) {
+    var it = items[i], d = defOf(it), q = qtyOf(it.amt !== undefined ? it.amt : (it.qty || 1), it.unit || 'serving', d);
+    if (!(d.grams > 0)) return 0;
+    g += q * d.grams;
+  }
+  return Math.round(g);
+}
+function mealWeight(m) { return num(m.weight) > 0 ? num(m.weight) : autoWeight(m.items); }
+function mealAsFood(m) {
+  var ps = perServing(m), sv = mealServings(m), w = mealWeight(m), o = { name: m.name, serving: sv > 1 ? '1 of ' + fmtN(sv) + ' servings' : '1 meal', kcal: ps.kcal, p: ps.p, c: ps.c, f: ps.f, n: ps.n };
+  if (w > 0) { o.grams = r1(w / sv); o.serving += ' (' + fmtN(Math.round(w / sv)) + ' g)'; }
+  return o;
+}
 function servingLabel(x) {
   if (x.serving && x.serving !== '1 serving') return x.serving;
   var d = defOf(x);
@@ -2765,7 +2780,7 @@ function openFoodEditor(fid) {
 }
 function openMealEditor(mid, seedItems, seedName) {
   var m = mid ? S.meals[mid] : null;
-  A = { view: 'mealedit', mealId: mid, name: m ? m.name : (seedName || ''), items: m ? clone(m.items || []) : (seedItems || []), tags: m ? (m.tags || []).slice() : [], servings: m ? String(mealServings(m)) : '1', picking: false, filter: '', err: '', confirmDel: false };
+  A = { view: 'mealedit', mealId: mid, name: m ? m.name : (seedName || ''), items: m ? clone(m.items || []) : (seedItems || []), tags: m ? (m.tags || []).slice() : [], servings: m ? String(mealServings(m)) : '1', weight: m && num(m.weight) > 0 ? String(m.weight) : '', picking: false, filter: '', err: '', confirmDel: false };
   A.items.forEach(function (it) { if (it.amt === undefined) { it.amt = it.qty || 1; it.unit = 'serving'; } });
   if (!m && !seedItems) A.picking = true;
   renderSheet();
@@ -3313,8 +3328,9 @@ function deleteFood() {
 
 function mealEditView() {
   function totLine() {
-    var sv = num(A.servings) > 0 ? num(A.servings) : 1, ps = perServing({ items: A.items, servings: sv }), t = totals(A.items);
-    return sv > 1 ? 'Each serving: ' + fmt(ps.kcal) + ' kcal  ·  ' + macroLine(ps) + '   (whole batch ' + fmt(t.kcal) + ' kcal)' : 'Total: ' + fmt(t.kcal) + ' kcal  ·  ' + macroLine(t) + (Object.keys(t.n).length ? '  ·  ' + plural(Object.keys(t.n).length, 'nutrient') : '');
+    var sv = num(A.servings) > 0 ? num(A.servings) : 1, ps = perServing({ items: A.items, servings: sv }), t = totals(A.items), w = num(A.weight) > 0 ? num(A.weight) : autoWeight(A.items);
+    var wt = w > 0 ? (sv > 1 ? '  ·  ' + fmtN(Math.round(w / sv)) + ' g each' : '  ·  ' + fmtN(Math.round(w)) + ' g') : '';
+    return sv > 1 ? 'Each serving: ' + fmt(ps.kcal) + ' kcal  ·  ' + macroLine(ps) + wt + '   (whole batch ' + fmt(t.kcal) + ' kcal' + (w > 0 ? ', ' + fmtN(Math.round(w)) + ' g' : '') + ')' : 'Total: ' + fmt(t.kcal) + ' kcal  ·  ' + macroLine(t) + wt + (Object.keys(t.n).length ? '  ·  ' + plural(Object.keys(t.n).length, 'nutrient') : '');
   }
   function refreshTot() { var el = $('#meal-tot'); if (el) el.textContent = totLine(); }
   var foods = sortedFoods(), picker = null;
@@ -3340,6 +3356,14 @@ function mealEditView() {
     h('label', { class: 'fld' }, h('span', null, 'Meal Name'), h('input', { type: 'text', id: 'meal-name', autocomplete: 'off', value: A.name, placeholder: 'e.g. Post-workout shake', oninput: function (e) { A.name = e.target.value; } })),
     h('label', { class: 'fld' }, h('span', null, 'Makes This Many Servings'), numIn({ id: 'meal-servings', value: A.servings, placeholder: '1', oninput: function (e) { A.servings = e.target.value; refreshTot(); } })),
     hint('mealedit', 'Meal prepping? Add the whole batch of ingredients and enter how many servings it makes. Logging the meal then adds one serving.', 'margin-top:-6px'),
+    (function () {
+      var aw = autoWeight(A.items), wIn;
+      function upW() { var ph = autoWeight(A.items); if (wIn) wIn.placeholder = ph ? fmtN(ph) + ' (from ingredients)' : 'e.g. 1200'; }
+      wIn = numIn({ id: 'meal-weight', value: A.weight, placeholder: aw ? fmtN(aw) + ' (from ingredients)' : 'e.g. 1200', oninput: function (e) { A.weight = e.target.value; refreshTot(); } });
+      A.upW = upW;
+      return h('label', { class: 'fld' }, h('span', null, 'Total Weight of the Whole Batch, g (Optional)'), wIn);
+    })(),
+    hint('mealedit', 'Lets you log this meal in grams or ounces. For meal prep, weigh everything after cooking, since cooking changes the weight. Left blank, it adds up the ingredients\u2019 weights, which works when every ingredient has one.', 'margin-top:-6px'),
     A.items.length ? h('div', { class: 'form' },
       h('div', { class: 'group-label' }, 'Foods in This Meal'),
       hint('mealedit', 'Set each amount in servings, grams, ounces or cups. Swipe a food left to remove it.'),
@@ -3347,7 +3371,7 @@ function mealEditView() {
         var def = defOf(it);
         var meta = h('span', { class: 'm num' });
         function upMeta() { var t = totals([it]); meta.textContent = fmt(t.kcal) + ' kcal  ·  ' + macroLine(t) + '  ·  1 serving is ' + servingLabel(it); }
-        var ap = amountPicker({ amt: it.amt, unit: it.unit, label: it.name, def: function () { return def; }, onChange: function (a, u) { it.amt = a; it.unit = u; it.qty = qtyOf(a, u, def) || 0; upMeta(); refreshTot(); } });
+        var ap = amountPicker({ amt: it.amt, unit: it.unit, label: it.name, def: function () { return def; }, onChange: function (a, u) { it.amt = a; it.unit = u; it.qty = qtyOf(a, u, def) || 0; upMeta(); refreshTot(); if (A.upW) A.upW(); } });
         it.qty = qtyOf(it.amt, it.unit, def) || num(it.qty) || 1;
         upMeta();
         return swipeRow([h('span', { class: 't' }, it.name), ap.el, meta], it.name, function () { A.items.splice(i, 1); renderSheet(); toast(it.name + ' removed'); });
@@ -3366,7 +3390,7 @@ function mealEditView() {
           if (!name) { A.err = 'Add a meal name.'; renderSheet(); return; }
           if (!A.items.length) { A.err = 'Add at least one food.'; renderSheet(); return; }
           var id = A.mealId || rid();
-          S.meals[id] = { id: id, name: name.slice(0, 80), servings: num(A.servings) > 0 ? r2(num(A.servings)) : 1, tags: A.tags.slice(), t: (S.meals[id] && S.meals[id].t) || Date.now(), items: A.items.map(function (it) {
+          S.meals[id] = { id: id, name: name.slice(0, 80), servings: num(A.servings) > 0 ? r2(num(A.servings)) : 1, weight: num(A.weight) > 0 ? Math.round(num(A.weight)) : undefined, tags: A.tags.slice(), t: (S.meals[id] && S.meals[id].t) || Date.now(), items: A.items.map(function (it) {
             var o = { name: it.name, serving: it.serving || '1 serving', amt: num(it.amt) || 1, unit: it.unit || 'serving', qty: r2(num(it.qty)) || 1, kcal: num(it.kcal), p: num(it.p), c: num(it.c), f: num(it.f), n: it.n || {} };
             if (num(it.grams) > 0) o.grams = num(it.grams);
             if (num(it.ml) > 0) o.ml = num(it.ml);
